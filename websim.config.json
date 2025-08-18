@@ -60,15 +60,19 @@
         },
         "auto_halt_enabled": {
           "type": "boolean",
-          "description": "If true, the system will auto-halt when a threshold is met."
+          "description": "If true, auto-halt functionality is enabled"
         },
-        "auto_halt_metric": {
+        "auto_halt_threshold_type": {
           "type": "text",
-          "description": "The metric to watch for auto-halt ('total_tips' or 'offset')."
+          "description": "Type of threshold: 'total_tips' or 'redistribution_offset'"
         },
-        "auto_halt_threshold": {
+        "auto_halt_threshold_value": {
           "type": "integer",
-          "description": "The threshold value for the selected metric."
+          "description": "The threshold value that triggers auto-halt"
+        },
+        "auto_halt_triggered": {
+          "type": "boolean",
+          "description": "True if the current halt was triggered automatically"
         }
       }
     }
