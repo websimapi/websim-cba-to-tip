@@ -48,8 +48,17 @@
           "type": "jsonb",
           "description": "Project metadata and tip verification data"
         }
+      },
+      "project_status": {
+        "id": {
+          "type": "text",
+          "description": "A singleton ID, e.g., 'main_status'"
+        },
+        "is_halted": {
+          "type": "boolean",
+          "description": "If true, all tipping functions are paused."
+        }
       }
     }
   }
 }
-
