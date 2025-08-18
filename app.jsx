@@ -1279,10 +1279,18 @@ function AdminProjectCard({ project, leaderboard }) {
           target: "_blank",
           rel: "noopener noreferrer",
           className: "text-blue-300 hover:text-blue-200 truncate max-w-md",
-          children: project.metadata?.project_title || project.project_url
+          children: [
+            project.metadata?.project_title || project.project_url,
+            " ",
+            /* @__PURE__ */ jsxDEV("span", { className: "inline-block transition-transform group-hover:translate-x-1", children: "\u2192" }, void 0, false, {
+              fileName: "<stdin>",
+              lineNumber: 913,
+              columnNumber: 78
+            }, this)
+          ]
         },
         void 0,
-        false,
+        true,
         {
           fileName: "<stdin>",
           lineNumber: 907,
