@@ -57,6 +57,18 @@
         "is_halted": {
           "type": "boolean",
           "description": "If true, all tipping functions are paused."
+        },
+        "auto_halt_enabled": {
+          "type": "boolean",
+          "description": "If true, the system will auto-halt when a threshold is met."
+        },
+        "auto_halt_metric": {
+          "type": "text",
+          "description": "The metric to watch for auto-halt ('total_tips' or 'offset')."
+        },
+        "auto_halt_threshold": {
+          "type": "integer",
+          "description": "The threshold value for the selected metric."
         }
       }
     }
