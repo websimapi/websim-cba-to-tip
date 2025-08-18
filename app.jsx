@@ -591,6 +591,7 @@ function AdminPanel({ tippedProjects }) {
       const urlData = extractProjectIdFromUrl(newProjectUrl);
       if (!urlData) {
         alert("Invalid project URL format. Use either /p/project_id or /@username/slug-name");
+        setIsVerifying(false);
         return;
       }
       let projectId;
@@ -598,6 +599,7 @@ function AdminPanel({ tippedProjects }) {
         const slugResponse = await fetch(`/api/v1/users/${urlData.username}/slugs/${urlData.slug}`);
         if (!slugResponse.ok) {
           alert("Could not find project from slug URL");
+          setIsVerifying(false);
           return;
         }
         const slugData = await slugResponse.json();
@@ -605,21 +607,31 @@ function AdminPanel({ tippedProjects }) {
       } else {
         projectId = urlData.projectId;
       }
-      await room.collection("tipped_projects").upsert({
-        project_url: newProjectUrl,
-        project_id: projectId,
-        verified_amount: 0,
-        verification_status: "pending",
-        metadata: {
-          url_type: urlData.type,
-          ...urlData.type === "slug" && {
-            username: urlData.username,
-            slug: urlData.slug,
-            version: urlData.version
+      const existingProjects = await room.collection("tipped_projects").filter({ project_id: projectId }).getList();
+      if (existingProjects.length > 0) {
+        await room.collection("tipped_projects").upsert({
+          id: existingProjects[0].id,
+          project_url: newProjectUrl,
+          // Update URL in case it changed (e.g. slug)
+          verification_status: "pending"
+        });
+      } else {
+        await room.collection("tipped_projects").upsert({
+          project_url: newProjectUrl,
+          project_id: projectId,
+          verified_amount: 0,
+          verification_status: "pending",
+          metadata: {
+            url_type: urlData.type,
+            ...urlData.type === "slug" && {
+              username: urlData.username,
+              slug: urlData.slug,
+              version: urlData.version
+            }
           }
-        }
-      });
-      await verifyProjectTips(urlData);
+        });
+      }
+      await verifyProjectTips(projectId);
       setNewProjectUrl("");
     } catch (error) {
       console.error("Failed to add project:", error);
@@ -644,20 +656,9 @@ function AdminPanel({ tippedProjects }) {
     }
     return null;
   };
-  const verifyProjectTips = async (urlData) => {
+  const verifyProjectTips = async (projectId) => {
     try {
       const creator = await window.websim.getCreator();
-      let projectId;
-      if (urlData.type === "slug") {
-        const slugResponse = await fetch(`/api/v1/users/${urlData.username}/slugs/${urlData.slug}`);
-        if (!slugResponse.ok) {
-          throw new Error("Failed to fetch project from slug URL");
-        }
-        const slugData = await slugResponse.json();
-        projectId = slugData.project.id;
-      } else {
-        projectId = urlData.projectId;
-      }
       const projectResponse = await fetch(`/api/v1/projects/${projectId}`);
       const projectData = projectResponse.ok ? await projectResponse.json() : null;
       const response = await fetch(`/api/v1/projects/${projectId}/comments?only_tips=true`);
@@ -689,41 +690,36 @@ function AdminPanel({ tippedProjects }) {
         thumbnailUrl = `https://images.websim.com/v1/site/${projectData.site.id}/600`;
       }
       const existingProjects = await room.collection("tipped_projects").filter({
-        project_id: urlData.type === "slug" ? projectId : urlData.projectId
+        project_id: projectId
       }).getList();
       if (existingProjects.length > 0) {
+        const projectMetadata = existingProjects[0].metadata || {};
         await room.collection("tipped_projects").upsert({
           id: existingProjects[0].id,
           verified_amount: totalVerifiedTips,
           verification_status: "verified",
           metadata: {
+            ...projectMetadata,
             tip_comments: creatorTips,
             last_verified: (/* @__PURE__ */ new Date()).toISOString(),
             latest_tip_timestamp: latestTipTimestamp,
             earliest_tip_timestamp: earliestTipTimestamp,
             project_title: projectData?.project?.title || "Untitled Project",
             project_thumbnail: thumbnailUrl,
-            project_id: projectId,
-            url_type: urlData.type,
-            ...urlData.type === "slug" && {
-              username: urlData.username,
-              slug: urlData.slug,
-              version: urlData.version
-            }
+            project_id: projectId
           }
         });
       }
     } catch (error) {
       console.error("Failed to verify tips:", error);
-      const searchProjectId = urlData.type === "slug" ? null : urlData.projectId;
       const existingProjects = await room.collection("tipped_projects").filter({
-        project_url: newProjectUrl
+        project_id: projectId
       }).getList();
       if (existingProjects.length > 0) {
         await room.collection("tipped_projects").upsert({
           id: existingProjects[0].id,
           verification_status: "failed",
-          metadata: { error: error.message }
+          metadata: { ...existingProjects[0].metadata, error: error.message }
         });
       }
     }
@@ -732,7 +728,7 @@ function AdminPanel({ tippedProjects }) {
     /* @__PURE__ */ jsxDEV("div", { children: [
       /* @__PURE__ */ jsxDEV("h3", { className: "text-xl font-semibold text-white mb-4", children: "Add Tipped Project" }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 566,
+        lineNumber: 563,
         columnNumber: 17
       }, this),
       /* @__PURE__ */ jsxDEV("div", { className: "flex gap-4", children: [
@@ -749,7 +745,7 @@ function AdminPanel({ tippedProjects }) {
           false,
           {
             fileName: "<stdin>",
-            lineNumber: 568,
+            lineNumber: 565,
             columnNumber: 21
           },
           this
@@ -766,25 +762,25 @@ function AdminPanel({ tippedProjects }) {
           false,
           {
             fileName: "<stdin>",
-            lineNumber: 575,
+            lineNumber: 572,
             columnNumber: 21
           },
           this
         )
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 567,
+        lineNumber: 564,
         columnNumber: 17
       }, this)
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 565,
+      lineNumber: 562,
       columnNumber: 13
     }, this),
     /* @__PURE__ */ jsxDEV("div", { children: [
       /* @__PURE__ */ jsxDEV("h3", { className: "text-xl font-semibold text-white mb-4", children: "Tipped Projects" }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 586,
+        lineNumber: 583,
         columnNumber: 17
       }, this),
       tippedProjects && tippedProjects.length > 0 ? /* @__PURE__ */ jsxDEV("div", { className: "space-y-4", children: tippedProjects.map((project) => /* @__PURE__ */ jsxDEV("div", { className: "bg-white/10 rounded-lg p-4", children: [
@@ -802,19 +798,19 @@ function AdminPanel({ tippedProjects }) {
             false,
             {
               fileName: "<stdin>",
-              lineNumber: 592,
+              lineNumber: 589,
               columnNumber: 37
             },
             this
           ),
           /* @__PURE__ */ jsxDEV("span", { className: `px-2 py-1 rounded text-xs ${project.verification_status === "verified" ? "bg-green-600" : project.verification_status === "failed" ? "bg-red-600" : "bg-yellow-600"}`, children: project.verification_status }, void 0, false, {
             fileName: "<stdin>",
-            lineNumber: 600,
+            lineNumber: 597,
             columnNumber: 37
           }, this)
         ] }, void 0, true, {
           fileName: "<stdin>",
-          lineNumber: 591,
+          lineNumber: 588,
           columnNumber: 33
         }, this),
         /* @__PURE__ */ jsxDEV("div", { className: "text-white/80", children: [
@@ -824,41 +820,41 @@ function AdminPanel({ tippedProjects }) {
             " credits"
           ] }, void 0, true, {
             fileName: "<stdin>",
-            lineNumber: 609,
+            lineNumber: 606,
             columnNumber: 52
           }, this)
         ] }, void 0, true, {
           fileName: "<stdin>",
-          lineNumber: 608,
+          lineNumber: 605,
           columnNumber: 33
         }, this)
       ] }, project.id, true, {
         fileName: "<stdin>",
-        lineNumber: 590,
+        lineNumber: 587,
         columnNumber: 29
       }, this)) }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 588,
+        lineNumber: 585,
         columnNumber: 21
       }, this) : /* @__PURE__ */ jsxDEV("div", { className: "text-white/60", children: "No tipped projects added yet." }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 615,
+        lineNumber: 612,
         columnNumber: 21
       }, this)
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 585,
+      lineNumber: 582,
       columnNumber: 13
     }, this)
   ] }, void 0, true, {
     fileName: "<stdin>",
-    lineNumber: 564,
+    lineNumber: 561,
     columnNumber: 9
   }, this);
 }
 const root = createRoot(document.getElementById("root"));
 root.render(/* @__PURE__ */ jsxDEV(App, {}, void 0, false, {
   fileName: "<stdin>",
-  lineNumber: 623,
+  lineNumber: 620,
   columnNumber: 13
 }));
