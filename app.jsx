@@ -912,13 +912,13 @@ function ProjectGalleryModal({ comments, commentsLoading, currentUser, project, 
     if (!comments) return [];
     return comments.filter((comment) => {
       if (!comment.raw_content) return false;
-      const projectUrlRegex = /https:\/\/websim\.com\/(?:p\/([a-z0-9_-]{20})|@([a-zA-Z0-9_]{3,32})\/([a-zA-Z0-9-]{3,50})(?:\/v(\d+))?/g;
+      const projectUrlRegex = /https:\/\/websim\.com\/(?:p\/([a-z0-9_-]{20})|@([a-zA-Z0-9_]{3,32})\/([a-zA-Z0-9-]{3,50})(?:\/v(\d+))?)/g;
       return projectUrlRegex.test(comment.raw_content);
     });
   }, [comments]);
   const extractProjectInfo = (text) => {
     if (!text) return [];
-    const projectUrlRegex = /https:\/\/websim\.com\/(?:p\/([a-z0-9_-]{20})|@([a-zA-Z0-9_]{3,32})\/([a-zA-Z0-9-]{3,50})(?:\/v(\d+))?/g;
+    const projectUrlRegex = /https:\/\/websim\.com\/(?:p\/([a-z0-9_-]{20})|@([a-zA-Z0-9_]{3,32})\/([a-zA-Z0-9-]{3,50})(?:\/v(\d+))?)/g;
     const matches = [...text.matchAll(projectUrlRegex)];
     return matches.map((match) => ({
       url: match[0],
@@ -1149,7 +1149,7 @@ ${projectUrl}` : `Check out this project: ${projectUrl}`;
               {
                 onClick: handleManualAdd,
                 disabled: isPosting || !newProjectInput.trim(),
-                className: "bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg font-medium",
+                className: "bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg font-medium",
                 children: isPosting ? "Posting..." : "Add"
               },
               void 0,
