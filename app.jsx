@@ -1,0 +1,586 @@
+import { jsxDEV } from "react/jsx-dev-runtime";
+import React, { useState, useEffect } from "react";
+import { createRoot } from "react-dom/client";
+import { WebsimSocket, useQuery } from "@websim/use-query";
+const room = new WebsimSocket();
+function App() {
+  const [currentUser, setCurrentUser] = useState(null);
+  const [creator, setCreator] = useState(null);
+  const [project, setProject] = useState(null);
+  const [showAdmin, setShowAdmin] = useState(false);
+  const [totalTipsReceived, setTotalTipsReceived] = useState(0);
+  const { data: leaderboard, loading: leaderboardLoading } = useQuery(
+    room.query(`
+            SELECT id, username, total_amount, tip_count, tip_history 
+            FROM public.tip_leaderboard 
+            ORDER BY total_amount DESC
+        `)
+  );
+  const { data: tippedProjects, loading: projectsLoading } = useQuery(
+    room.collection("tipped_projects")
+  );
+  useEffect(() => {
+    async function initData() {
+      const [user, proj, creat] = await Promise.all([
+        window.websim.getCurrentUser(),
+        window.websim.getCurrentProject(),
+        window.websim.getCreator()
+      ]);
+      setCurrentUser(user);
+      setProject(proj);
+      setCreator(creat);
+    }
+    initData();
+  }, []);
+  useEffect(() => {
+    if (leaderboard) {
+      const total = leaderboard.reduce((sum, entry) => sum + (entry.total_amount || 0), 0);
+      setTotalTipsReceived(total);
+    }
+  }, [leaderboard]);
+  useEffect(() => {
+    const handleCommentCreated = async (data) => {
+      const comment = data.comment;
+      if (comment.card_data?.type === "tip_comment" && comment.card_data?.credits_spent) {
+        await updateLeaderboard(comment);
+      }
+    };
+    window.websim.addEventListener("comment:created", handleCommentCreated);
+    return () => {
+    };
+  }, []);
+  const updateLeaderboard = async (tipComment) => {
+    const userId = tipComment.author.id;
+    const username = tipComment.author.username;
+    const tipAmount = tipComment.card_data.credits_spent;
+    const existing = await room.collection("tip_leaderboard").filter({ id: userId }).getList();
+    let currentEntry = existing[0];
+    let newTotalAmount = tipAmount;
+    let newTipCount = 1;
+    let newTipHistory = [tipComment];
+    if (currentEntry) {
+      newTotalAmount = (currentEntry.total_amount || 0) + tipAmount;
+      newTipCount = (currentEntry.tip_count || 0) + 1;
+      newTipHistory = [...currentEntry.tip_history || [], tipComment];
+    }
+    await room.collection("tip_leaderboard").upsert({
+      id: userId,
+      username,
+      total_amount: newTotalAmount,
+      tip_count: newTipCount,
+      tip_history: newTipHistory
+    });
+  };
+  const handleTipClick = async () => {
+    try {
+      await window.websim.postComment({
+        content: "Thanks for creating this tip redistribution system! \u{1F4B0}",
+        credits: 50
+      });
+    } catch (error) {
+      console.error("Failed to post tip:", error);
+    }
+  };
+  const isCreator = currentUser && creator && currentUser.id === creator.id;
+  return /* @__PURE__ */ jsxDEV("div", { className: "min-h-screen p-4", children: /* @__PURE__ */ jsxDEV("div", { className: "max-w-6xl mx-auto", children: [
+    /* @__PURE__ */ jsxDEV("header", { className: "text-center mb-12", children: [
+      /* @__PURE__ */ jsxDEV("h1", { className: "text-6xl font-bold text-white mb-4", children: "CBA to Tip? \u{1F4B8}" }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 110,
+        columnNumber: 21
+      }, this),
+      /* @__PURE__ */ jsxDEV("p", { className: "text-xl text-white/80 mb-6 max-w-3xl mx-auto", children: "Can't Be Arsed to find users to tip? Tip me and I'll redistribute half the total to other projects. It's like tipping with extra steps, but automated! \u{1F916}" }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 113,
+        columnNumber: 21
+      }, this),
+      /* @__PURE__ */ jsxDEV("div", { className: "glass-effect rounded-2xl p-6 inline-block animate-pulse-glow", children: [
+        /* @__PURE__ */ jsxDEV("div", { className: "text-3xl text-white mb-2", children: "Total Tips Received" }, void 0, false, {
+          fileName: "<stdin>",
+          lineNumber: 119,
+          columnNumber: 25
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "text-5xl font-bold text-yellow-300", children: [
+          totalTipsReceived,
+          " credits"
+        ] }, void 0, true, {
+          fileName: "<stdin>",
+          lineNumber: 120,
+          columnNumber: 25
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "text-lg text-white/80 mt-2", children: [
+          "Redistribution Amount: ",
+          Math.floor(totalTipsReceived / 2),
+          " credits"
+        ] }, void 0, true, {
+          fileName: "<stdin>",
+          lineNumber: 121,
+          columnNumber: 25
+        }, this)
+      ] }, void 0, true, {
+        fileName: "<stdin>",
+        lineNumber: 118,
+        columnNumber: 21
+      }, this)
+    ] }, void 0, true, {
+      fileName: "<stdin>",
+      lineNumber: 109,
+      columnNumber: 17
+    }, this),
+    /* @__PURE__ */ jsxDEV("div", { className: "grid md:grid-cols-2 gap-8 mb-12", children: [
+      /* @__PURE__ */ jsxDEV("div", { className: "glass-effect rounded-2xl p-8 tip-card", children: [
+        /* @__PURE__ */ jsxDEV("h2", { className: "text-3xl font-bold text-white mb-6", children: "\u{1F4B0} Tip Me!" }, void 0, false, {
+          fileName: "<stdin>",
+          lineNumber: 129,
+          columnNumber: 25
+        }, this),
+        /* @__PURE__ */ jsxDEV("p", { className: "text-white/80 mb-6", children: "Any tips you send will be automatically redistributed. Half of all received tips gets sent to other projects in the community." }, void 0, false, {
+          fileName: "<stdin>",
+          lineNumber: 130,
+          columnNumber: 25
+        }, this),
+        /* @__PURE__ */ jsxDEV(
+          "button",
+          {
+            onClick: handleTipClick,
+            className: "w-full bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-bold py-4 px-8 rounded-xl hover:from-yellow-500 hover:to-orange-600 transition-all duration-300 transform hover:scale-105",
+            children: "Tip Now! \u26A1"
+          },
+          void 0,
+          false,
+          {
+            fileName: "<stdin>",
+            lineNumber: 134,
+            columnNumber: 25
+          },
+          this
+        )
+      ] }, void 0, true, {
+        fileName: "<stdin>",
+        lineNumber: 128,
+        columnNumber: 21
+      }, this),
+      /* @__PURE__ */ jsxDEV("div", { className: "glass-effect rounded-2xl p-8 tip-card", children: [
+        /* @__PURE__ */ jsxDEV("h2", { className: "text-3xl font-bold text-white mb-6", children: "\u{1F3C6} How It Works" }, void 0, false, {
+          fileName: "<stdin>",
+          lineNumber: 143,
+          columnNumber: 25
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "space-y-4 text-white/80", children: [
+          /* @__PURE__ */ jsxDEV("div", { className: "flex items-center", children: [
+            /* @__PURE__ */ jsxDEV("div", { className: "w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-sm font-bold mr-4", children: "1" }, void 0, false, {
+              fileName: "<stdin>",
+              lineNumber: 146,
+              columnNumber: 33
+            }, this),
+            /* @__PURE__ */ jsxDEV("div", { children: "You tip any amount to this project" }, void 0, false, {
+              fileName: "<stdin>",
+              lineNumber: 147,
+              columnNumber: 33
+            }, this)
+          ] }, void 0, true, {
+            fileName: "<stdin>",
+            lineNumber: 145,
+            columnNumber: 29
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "flex items-center", children: [
+            /* @__PURE__ */ jsxDEV("div", { className: "w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-sm font-bold mr-4", children: "2" }, void 0, false, {
+              fileName: "<stdin>",
+              lineNumber: 150,
+              columnNumber: 33
+            }, this),
+            /* @__PURE__ */ jsxDEV("div", { children: "Your tip gets added to the leaderboard" }, void 0, false, {
+              fileName: "<stdin>",
+              lineNumber: 151,
+              columnNumber: 33
+            }, this)
+          ] }, void 0, true, {
+            fileName: "<stdin>",
+            lineNumber: 149,
+            columnNumber: 29
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "flex items-center", children: [
+            /* @__PURE__ */ jsxDEV("div", { className: "w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-sm font-bold mr-4", children: "3" }, void 0, false, {
+              fileName: "<stdin>",
+              lineNumber: 154,
+              columnNumber: 33
+            }, this),
+            /* @__PURE__ */ jsxDEV("div", { children: "Half of total tips get redistributed to other projects" }, void 0, false, {
+              fileName: "<stdin>",
+              lineNumber: 155,
+              columnNumber: 33
+            }, this)
+          ] }, void 0, true, {
+            fileName: "<stdin>",
+            lineNumber: 153,
+            columnNumber: 29
+          }, this)
+        ] }, void 0, true, {
+          fileName: "<stdin>",
+          lineNumber: 144,
+          columnNumber: 25
+        }, this)
+      ] }, void 0, true, {
+        fileName: "<stdin>",
+        lineNumber: 142,
+        columnNumber: 21
+      }, this)
+    ] }, void 0, true, {
+      fileName: "<stdin>",
+      lineNumber: 127,
+      columnNumber: 17
+    }, this),
+    /* @__PURE__ */ jsxDEV("div", { className: "glass-effect rounded-2xl p-8 mb-8", children: [
+      /* @__PURE__ */ jsxDEV("h2", { className: "text-3xl font-bold text-white mb-6", children: "\u{1F3C6} Tip Leaderboard" }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 163,
+        columnNumber: 21
+      }, this),
+      leaderboardLoading ? /* @__PURE__ */ jsxDEV("div", { className: "text-white/80", children: "Loading leaderboard..." }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 165,
+        columnNumber: 25
+      }, this) : leaderboard && leaderboard.length > 0 ? /* @__PURE__ */ jsxDEV("div", { className: "space-y-4", children: leaderboard.map((entry, index) => /* @__PURE__ */ jsxDEV("div", { className: "bg-white/10 rounded-xl p-4 flex items-center justify-between", children: [
+        /* @__PURE__ */ jsxDEV("div", { className: "flex items-center", children: [
+          /* @__PURE__ */ jsxDEV("div", { className: "text-2xl font-bold text-yellow-400 mr-4", children: [
+            "#",
+            index + 1
+          ] }, void 0, true, {
+            fileName: "<stdin>",
+            lineNumber: 171,
+            columnNumber: 41
+          }, this),
+          /* @__PURE__ */ jsxDEV(
+            "img",
+            {
+              src: `https://images.websim.com/avatar/${entry.username}`,
+              alt: entry.username,
+              className: "w-10 h-10 rounded-full mr-4"
+            },
+            void 0,
+            false,
+            {
+              fileName: "<stdin>",
+              lineNumber: 174,
+              columnNumber: 41
+            },
+            this
+          ),
+          /* @__PURE__ */ jsxDEV("div", { children: [
+            /* @__PURE__ */ jsxDEV("div", { className: "text-white font-semibold", children: [
+              "@",
+              entry.username
+            ] }, void 0, true, {
+              fileName: "<stdin>",
+              lineNumber: 180,
+              columnNumber: 45
+            }, this),
+            /* @__PURE__ */ jsxDEV("div", { className: "text-white/60 text-sm", children: [
+              entry.tip_count,
+              " tips"
+            ] }, void 0, true, {
+              fileName: "<stdin>",
+              lineNumber: 181,
+              columnNumber: 45
+            }, this)
+          ] }, void 0, true, {
+            fileName: "<stdin>",
+            lineNumber: 179,
+            columnNumber: 41
+          }, this)
+        ] }, void 0, true, {
+          fileName: "<stdin>",
+          lineNumber: 170,
+          columnNumber: 37
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "text-right", children: [
+          /* @__PURE__ */ jsxDEV("div", { className: "text-2xl font-bold text-green-400", children: entry.total_amount }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 185,
+            columnNumber: 41
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "text-white/60 text-sm", children: "credits" }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 186,
+            columnNumber: 41
+          }, this)
+        ] }, void 0, true, {
+          fileName: "<stdin>",
+          lineNumber: 184,
+          columnNumber: 37
+        }, this)
+      ] }, entry.id, true, {
+        fileName: "<stdin>",
+        lineNumber: 169,
+        columnNumber: 33
+      }, this)) }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 167,
+        columnNumber: 25
+      }, this) : /* @__PURE__ */ jsxDEV("div", { className: "text-white/80 text-center py-12", children: "No tips yet! Be the first to tip and claim the top spot! \u{1F680}" }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 192,
+        columnNumber: 25
+      }, this)
+    ] }, void 0, true, {
+      fileName: "<stdin>",
+      lineNumber: 162,
+      columnNumber: 17
+    }, this),
+    isCreator && /* @__PURE__ */ jsxDEV("div", { className: "glass-effect rounded-2xl p-8", children: [
+      /* @__PURE__ */ jsxDEV("div", { className: "flex justify-between items-center mb-6", children: [
+        /* @__PURE__ */ jsxDEV("h2", { className: "text-3xl font-bold text-white", children: "\u2699\uFE0F Admin Panel" }, void 0, false, {
+          fileName: "<stdin>",
+          lineNumber: 202,
+          columnNumber: 29
+        }, this),
+        /* @__PURE__ */ jsxDEV(
+          "button",
+          {
+            onClick: () => setShowAdmin(!showAdmin),
+            className: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors",
+            children: [
+              showAdmin ? "Hide" : "Show",
+              " Admin"
+            ]
+          },
+          void 0,
+          true,
+          {
+            fileName: "<stdin>",
+            lineNumber: 203,
+            columnNumber: 29
+          },
+          this
+        )
+      ] }, void 0, true, {
+        fileName: "<stdin>",
+        lineNumber: 201,
+        columnNumber: 25
+      }, this),
+      showAdmin && /* @__PURE__ */ jsxDEV(AdminPanel, { tippedProjects }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 211,
+        columnNumber: 39
+      }, this)
+    ] }, void 0, true, {
+      fileName: "<stdin>",
+      lineNumber: 200,
+      columnNumber: 21
+    }, this)
+  ] }, void 0, true, {
+    fileName: "<stdin>",
+    lineNumber: 108,
+    columnNumber: 13
+  }, this) }, void 0, false, {
+    fileName: "<stdin>",
+    lineNumber: 107,
+    columnNumber: 9
+  }, this);
+}
+function AdminPanel({ tippedProjects }) {
+  const [newProjectUrl, setNewProjectUrl] = useState("");
+  const [isVerifying, setIsVerifying] = useState(false);
+  const addTippedProject = async () => {
+    if (!newProjectUrl) return;
+    setIsVerifying(true);
+    try {
+      const projectId = extractProjectIdFromUrl(newProjectUrl);
+      if (!projectId) {
+        alert("Invalid project URL format");
+        return;
+      }
+      await room.collection("tipped_projects").upsert({
+        project_url: newProjectUrl,
+        project_id: projectId,
+        verified_amount: 0,
+        verification_status: "pending",
+        metadata: {}
+      });
+      await verifyProjectTips(projectId);
+      setNewProjectUrl("");
+    } catch (error) {
+      console.error("Failed to add project:", error);
+      alert("Failed to add project");
+    } finally {
+      setIsVerifying(false);
+    }
+  };
+  const extractProjectIdFromUrl = (url) => {
+    const match = url.match(/\/p\/([a-z0-9_-]{20})/);
+    return match ? match[1] : null;
+  };
+  const verifyProjectTips = async (projectId) => {
+    try {
+      const creator = await window.websim.getCreator();
+      const response = await fetch(`/api/v1/projects/${projectId}/comments?only_tips=true`);
+      const data = await response.json();
+      let totalVerifiedTips = 0;
+      const creatorTips = [];
+      if (data.comments && data.comments.data) {
+        for (const commentData of data.comments.data) {
+          const comment = commentData.comment;
+          if (comment.author.id === creator.id && comment.card_data?.type === "tip_comment") {
+            totalVerifiedTips += comment.card_data.credits_spent;
+            creatorTips.push(comment);
+          }
+        }
+      }
+      const existingProjects = await room.collection("tipped_projects").filter({ project_id: projectId }).getList();
+      if (existingProjects.length > 0) {
+        await room.collection("tipped_projects").upsert({
+          id: existingProjects[0].id,
+          verified_amount: totalVerifiedTips,
+          verification_status: "verified",
+          metadata: {
+            tip_comments: creatorTips,
+            last_verified: (/* @__PURE__ */ new Date()).toISOString()
+          }
+        });
+      }
+    } catch (error) {
+      console.error("Failed to verify tips:", error);
+      const existingProjects = await room.collection("tipped_projects").filter({ project_id: projectId }).getList();
+      if (existingProjects.length > 0) {
+        await room.collection("tipped_projects").upsert({
+          id: existingProjects[0].id,
+          verification_status: "failed",
+          metadata: { error: error.message }
+        });
+      }
+    }
+  };
+  return /* @__PURE__ */ jsxDEV("div", { className: "space-y-6", children: [
+    /* @__PURE__ */ jsxDEV("div", { children: [
+      /* @__PURE__ */ jsxDEV("h3", { className: "text-xl font-semibold text-white mb-4", children: "Add Tipped Project" }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 311,
+        columnNumber: 17
+      }, this),
+      /* @__PURE__ */ jsxDEV("div", { className: "flex gap-4", children: [
+        /* @__PURE__ */ jsxDEV(
+          "input",
+          {
+            type: "text",
+            value: newProjectUrl,
+            onChange: (e) => setNewProjectUrl(e.target.value),
+            placeholder: "https://websim.com/p/project_id",
+            className: "flex-1 bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-white placeholder-white/50"
+          },
+          void 0,
+          false,
+          {
+            fileName: "<stdin>",
+            lineNumber: 313,
+            columnNumber: 21
+          },
+          this
+        ),
+        /* @__PURE__ */ jsxDEV(
+          "button",
+          {
+            onClick: addTippedProject,
+            disabled: isVerifying,
+            className: "bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed",
+            children: isVerifying ? "Verifying..." : "Add & Verify"
+          },
+          void 0,
+          false,
+          {
+            fileName: "<stdin>",
+            lineNumber: 320,
+            columnNumber: 21
+          },
+          this
+        )
+      ] }, void 0, true, {
+        fileName: "<stdin>",
+        lineNumber: 312,
+        columnNumber: 17
+      }, this)
+    ] }, void 0, true, {
+      fileName: "<stdin>",
+      lineNumber: 310,
+      columnNumber: 13
+    }, this),
+    /* @__PURE__ */ jsxDEV("div", { children: [
+      /* @__PURE__ */ jsxDEV("h3", { className: "text-xl font-semibold text-white mb-4", children: "Tipped Projects" }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 331,
+        columnNumber: 17
+      }, this),
+      tippedProjects && tippedProjects.length > 0 ? /* @__PURE__ */ jsxDEV("div", { className: "space-y-4", children: tippedProjects.map((project) => /* @__PURE__ */ jsxDEV("div", { className: "bg-white/10 rounded-lg p-4", children: [
+        /* @__PURE__ */ jsxDEV("div", { className: "flex justify-between items-start mb-2", children: [
+          /* @__PURE__ */ jsxDEV(
+            "a",
+            {
+              href: project.project_url,
+              target: "_blank",
+              rel: "noopener noreferrer",
+              className: "text-blue-300 hover:text-blue-200 truncate max-w-md",
+              children: project.project_url
+            },
+            void 0,
+            false,
+            {
+              fileName: "<stdin>",
+              lineNumber: 337,
+              columnNumber: 37
+            },
+            this
+          ),
+          /* @__PURE__ */ jsxDEV("span", { className: `px-2 py-1 rounded text-xs ${project.verification_status === "verified" ? "bg-green-600" : project.verification_status === "failed" ? "bg-red-600" : "bg-yellow-600"}`, children: project.verification_status }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 345,
+            columnNumber: 37
+          }, this)
+        ] }, void 0, true, {
+          fileName: "<stdin>",
+          lineNumber: 336,
+          columnNumber: 33
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "text-white/80", children: [
+          "Verified Tips: ",
+          /* @__PURE__ */ jsxDEV("span", { className: "font-semibold text-green-300", children: [
+            project.verified_amount || 0,
+            " credits"
+          ] }, void 0, true, {
+            fileName: "<stdin>",
+            lineNumber: 354,
+            columnNumber: 52
+          }, this)
+        ] }, void 0, true, {
+          fileName: "<stdin>",
+          lineNumber: 353,
+          columnNumber: 33
+        }, this)
+      ] }, project.id, true, {
+        fileName: "<stdin>",
+        lineNumber: 335,
+        columnNumber: 29
+      }, this)) }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 333,
+        columnNumber: 21
+      }, this) : /* @__PURE__ */ jsxDEV("div", { className: "text-white/60", children: "No tipped projects added yet." }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 360,
+        columnNumber: 21
+      }, this)
+    ] }, void 0, true, {
+      fileName: "<stdin>",
+      lineNumber: 330,
+      columnNumber: 13
+    }, this)
+  ] }, void 0, true, {
+    fileName: "<stdin>",
+    lineNumber: 309,
+    columnNumber: 9
+  }, this);
+}
+const root = createRoot(document.getElementById("root"));
+root.render(/* @__PURE__ */ jsxDEV(App, {}, void 0, false, {
+  fileName: "<stdin>",
+  lineNumber: 368,
+  columnNumber: 13
+}));

@@ -1,0 +1,55 @@
+{
+  "database": {
+    "schema": {
+      "tip_leaderboard": {
+        "id": {
+          "type": "text",
+          "description": "User ID who tipped"
+        },
+        "username": {
+          "type": "text",
+          "description": "Username of the tipper"
+        },
+        "total_amount": {
+          "type": "integer",
+          "description": "Total amount tipped by this user"
+        },
+        "tip_count": {
+          "type": "integer",
+          "description": "Number of tips from this user"
+        },
+        "tip_history": {
+          "type": "jsonb",
+          "description": "Array of all tip comment objects from this user"
+        }
+      },
+      "tipped_projects": {
+        "id": {
+          "type": "uuid",
+          "description": "Unique identifier for the tipped project entry"
+        },
+        "project_url": {
+          "type": "text",
+          "description": "URL to the project that was tipped"
+        },
+        "project_id": {
+          "type": "text",
+          "description": "Extracted project ID from URL"
+        },
+        "verified_amount": {
+          "type": "integer",
+          "description": "Verified tip amount sent to this project"
+        },
+        "verification_status": {
+          "type": "text",
+          "description": "Status: pending, verified, failed"
+        },
+        "metadata": {
+          "type": "jsonb",
+          "description": "Project metadata and tip verification data"
+        }
+      }
+    }
+  }
+}
+
