@@ -13,6 +13,7 @@ function App() {
   const [isPollingForTip, setIsPollingForTip] = useState(false);
   const [lastCheckedTipId, setLastCheckedTipId] = useState(null);
   const [isHalted, setIsHalted] = useState(false);
+  const [showProjectGallery, setShowProjectGallery] = useState(false);
   const [projectStatus, setProjectStatus] = useState({
     is_halted: false,
     auto_halt_enabled: false,
@@ -20,6 +21,16 @@ function App() {
     auto_halt_threshold_value: 1e3,
     auto_halt_triggered: false
   });
+  const { data: allComments, loading: commentsLoading } = useQuery(
+    project ? room.query(`
+            SELECT c.id, c.content, c.raw_content, c.created_at, c.author_id,
+                   u.username, u.avatar_url
+            FROM public.comment c
+            JOIN public.user u ON c.author_id = u.id
+            WHERE c.project_id = $1 AND c.deleted = false
+            ORDER BY c.created_at DESC
+        `, [project.id]) : null
+  );
   useEffect(() => {
     const splash = document.getElementById("splash-screen");
     if (!splash) return;
@@ -232,39 +243,84 @@ function App() {
   };
   const isCreator = currentUser && creator && currentUser.id === creator.id;
   return /* @__PURE__ */ jsxDEV("div", { className: "min-h-screen p-4", children: /* @__PURE__ */ jsxDEV("div", { className: "max-w-6xl mx-auto", children: [
+    /* @__PURE__ */ jsxDEV("div", { className: "fixed top-6 right-6 z-50", children: /* @__PURE__ */ jsxDEV(
+      "button",
+      {
+        onClick: () => setShowProjectGallery(true),
+        className: "bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium shadow-lg transition-colors flex items-center gap-2",
+        children: [
+          /* @__PURE__ */ jsxDEV("span", { children: "\u{1F3A8}" }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 322,
+            columnNumber: 25
+          }, this),
+          "Project Gallery"
+        ]
+      },
+      void 0,
+      true,
+      {
+        fileName: "<stdin>",
+        lineNumber: 318,
+        columnNumber: 21
+      },
+      this
+    ) }, void 0, false, {
+      fileName: "<stdin>",
+      lineNumber: 317,
+      columnNumber: 17
+    }, this),
+    showProjectGallery && /* @__PURE__ */ jsxDEV(
+      ProjectGalleryModal,
+      {
+        comments: allComments,
+        commentsLoading,
+        currentUser,
+        project,
+        onClose: () => setShowProjectGallery(false)
+      },
+      void 0,
+      false,
+      {
+        fileName: "<stdin>",
+        lineNumber: 329,
+        columnNumber: 21
+      },
+      this
+    ),
     /* @__PURE__ */ jsxDEV("header", { className: "text-center mb-12", children: [
       effectivelyHalted && /* @__PURE__ */ jsxDEV("div", { className: "bg-red-800 border border-red-600 text-white text-center p-4 rounded-lg mb-8 max-w-4xl mx-auto", children: [
         /* @__PURE__ */ jsxDEV("h3", { className: "font-bold text-lg mb-1", children: "\u26A0\uFE0F Project Halted" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 306,
+          lineNumber: 341,
           columnNumber: 29
         }, this),
         /* @__PURE__ */ jsxDEV("p", { className: "text-red-100", children: [
           "Tipping is currently disabled. Any new tips will not be processed or recorded.",
           projectStatus.auto_halt_triggered && /* @__PURE__ */ jsxDEV("span", { className: "block mt-1 text-sm", children: "(Automatically halted due to threshold being reached)" }, void 0, false, {
             fileName: "<stdin>",
-            lineNumber: 310,
+            lineNumber: 345,
             columnNumber: 37
           }, this),
           shouldBeAutoHalted && !isHalted && /* @__PURE__ */ jsxDEV("span", { className: "block mt-1 text-sm", children: "(Auto-halt threshold reached - system will be halted automatically)" }, void 0, false, {
             fileName: "<stdin>",
-            lineNumber: 315,
+            lineNumber: 350,
             columnNumber: 37
           }, this)
         ] }, void 0, true, {
           fileName: "<stdin>",
-          lineNumber: 307,
+          lineNumber: 342,
           columnNumber: 29
         }, this)
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 305,
+        lineNumber: 340,
         columnNumber: 25
       }, this),
       projectStatus.auto_halt_enabled && !effectivelyHalted && /* @__PURE__ */ jsxDEV("div", { className: "bg-yellow-800/30 border border-yellow-600 text-yellow-100 text-center p-3 rounded-lg mb-6 max-w-4xl mx-auto", children: [
         /* @__PURE__ */ jsxDEV("h4", { className: "font-semibold text-sm mb-1", children: "\u{1F504} Auto-Halt Active" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 326,
+          lineNumber: 361,
           columnNumber: 29
         }, this),
         /* @__PURE__ */ jsxDEV("p", { className: "text-xs", children: projectStatus.auto_halt_threshold_type === "total_tips" ? /* @__PURE__ */ jsxDEV(Fragment, { children: [
@@ -275,7 +331,7 @@ function App() {
           ")"
         ] }, void 0, true, {
           fileName: "<stdin>",
-          lineNumber: 329,
+          lineNumber: 364,
           columnNumber: 37
         }, this) : /* @__PURE__ */ jsxDEV(Fragment, { children: [
           "System will auto-halt at ",
@@ -285,137 +341,137 @@ function App() {
           ")"
         ] }, void 0, true, {
           fileName: "<stdin>",
-          lineNumber: 331,
+          lineNumber: 366,
           columnNumber: 37
         }, this) }, void 0, false, {
-          fileName: "<stdin>",
-          lineNumber: 327,
-          columnNumber: 29
-        }, this)
-      ] }, void 0, true, {
-        fileName: "<stdin>",
-        lineNumber: 325,
-        columnNumber: 25
-      }, this),
-      /* @__PURE__ */ jsxDEV("h1", { className: "text-6xl font-bold text-white mb-4", children: "CBA to Tip? \u{1F4B8}" }, void 0, false, {
-        fileName: "<stdin>",
-        lineNumber: 337,
-        columnNumber: 21
-      }, this),
-      /* @__PURE__ */ jsxDEV("p", { className: "text-xl text-white/80 mb-6 max-w-3xl mx-auto", children: "Can't Be Arsed to find users to tip? Tip me and I'll redistribute half the total to other projects. It's like tipping with extra steps, but automated! \u{1F916}" }, void 0, false, {
-        fileName: "<stdin>",
-        lineNumber: 340,
-        columnNumber: 21
-      }, this),
-      /* @__PURE__ */ jsxDEV("div", { className: "glass-effect rounded-2xl p-8 inline-block animate-pulse-glow", children: /* @__PURE__ */ jsxDEV("div", { className: "grid grid-cols-1 md:grid-cols-4 gap-8 text-center md:divide-x divide-white/20", children: [
-        /* @__PURE__ */ jsxDEV("div", { className: "px-4", children: [
-          /* @__PURE__ */ jsxDEV("div", { className: "text-xl md:text-2xl text-white/80 mb-2", children: "Total Tips Received" }, void 0, false, {
-            fileName: "<stdin>",
-            lineNumber: 348,
-            columnNumber: 33
-          }, this),
-          /* @__PURE__ */ jsxDEV("div", { className: "text-4xl md:text-5xl font-bold text-yellow-300", children: totalTipsReceived }, void 0, false, {
-            fileName: "<stdin>",
-            lineNumber: 349,
-            columnNumber: 33
-          }, this),
-          /* @__PURE__ */ jsxDEV("div", { className: "text-white/60", children: "credits" }, void 0, false, {
-            fileName: "<stdin>",
-            lineNumber: 350,
-            columnNumber: 33
-          }, this)
-        ] }, void 0, true, {
-          fileName: "<stdin>",
-          lineNumber: 347,
-          columnNumber: 29
-        }, this),
-        /* @__PURE__ */ jsxDEV("div", { className: "px-4 pt-4 md:pt-0 border-t md:border-t-0 border-white/20", children: [
-          /* @__PURE__ */ jsxDEV("div", { className: "text-xl md:text-2xl text-white/80 mb-2", children: "Redistribution Pool" }, void 0, false, {
-            fileName: "<stdin>",
-            lineNumber: 353,
-            columnNumber: 33
-          }, this),
-          /* @__PURE__ */ jsxDEV("div", { className: "text-4xl md:text-5xl font-bold text-blue-300", children: redistributionPool }, void 0, false, {
-            fileName: "<stdin>",
-            lineNumber: 354,
-            columnNumber: 33
-          }, this),
-          /* @__PURE__ */ jsxDEV("div", { className: "text-white/60", children: "credits" }, void 0, false, {
-            fileName: "<stdin>",
-            lineNumber: 355,
-            columnNumber: 33
-          }, this)
-        ] }, void 0, true, {
-          fileName: "<stdin>",
-          lineNumber: 352,
-          columnNumber: 29
-        }, this),
-        /* @__PURE__ */ jsxDEV("div", { className: "px-4 pt-4 md:pt-0 border-t md:border-t-0 border-white/20", children: [
-          /* @__PURE__ */ jsxDEV("div", { className: "text-xl md:text-2xl text-white/80 mb-2", children: "Total Redistributed" }, void 0, false, {
-            fileName: "<stdin>",
-            lineNumber: 358,
-            columnNumber: 33
-          }, this),
-          /* @__PURE__ */ jsxDEV("div", { className: "text-4xl md:text-5xl font-bold text-green-300", children: totalRedistributed }, void 0, false, {
-            fileName: "<stdin>",
-            lineNumber: 359,
-            columnNumber: 33
-          }, this),
-          /* @__PURE__ */ jsxDEV("div", { className: "text-white/60", children: "credits" }, void 0, false, {
-            fileName: "<stdin>",
-            lineNumber: 360,
-            columnNumber: 33
-          }, this)
-        ] }, void 0, true, {
-          fileName: "<stdin>",
-          lineNumber: 357,
-          columnNumber: 29
-        }, this),
-        /* @__PURE__ */ jsxDEV("div", { className: "px-4 pt-4 md:pt-0 border-t md:border-t-0 border-white/20", children: [
-          /* @__PURE__ */ jsxDEV("div", { className: "text-xl md:text-2xl text-white/80 mb-2", children: "Redistribution Offset" }, void 0, false, {
-            fileName: "<stdin>",
-            lineNumber: 363,
-            columnNumber: 33
-          }, this),
-          /* @__PURE__ */ jsxDEV("div", { className: `text-4xl md:text-5xl font-bold ${redistributionOffset > 0 ? "text-red-400" : redistributionOffset < 0 ? "text-green-300" : "text-teal-300"}`, children: redistributionOffset > 0 ? `-${redistributionOffset}` : redistributionOffset < 0 ? `+${Math.abs(redistributionOffset)}` : "0" }, void 0, false, {
-            fileName: "<stdin>",
-            lineNumber: 364,
-            columnNumber: 33
-          }, this),
-          /* @__PURE__ */ jsxDEV("div", { className: "text-white/60", children: redistributionOffset > 0 ? "Under" : redistributionOffset < 0 ? "Over" : "Balanced" }, void 0, false, {
-            fileName: "<stdin>",
-            lineNumber: 373,
-            columnNumber: 33
-          }, this)
-        ] }, void 0, true, {
           fileName: "<stdin>",
           lineNumber: 362,
           columnNumber: 29
         }, this)
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 346,
+        lineNumber: 360,
+        columnNumber: 25
+      }, this),
+      /* @__PURE__ */ jsxDEV("h1", { className: "text-6xl font-bold text-white mb-4", children: "CBA to Tip? \u{1F4B8}" }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 372,
+        columnNumber: 21
+      }, this),
+      /* @__PURE__ */ jsxDEV("p", { className: "text-xl text-white/80 mb-6 max-w-3xl mx-auto", children: "Can't Be Arsed to find users to tip? Tip me and I'll redistribute half the total to other projects. It's like tipping with extra steps, but automated! \u{1F916}" }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 375,
+        columnNumber: 21
+      }, this),
+      /* @__PURE__ */ jsxDEV("div", { className: "glass-effect rounded-2xl p-8 inline-block animate-pulse-glow", children: /* @__PURE__ */ jsxDEV("div", { className: "grid grid-cols-1 md:grid-cols-4 gap-8 text-center md:divide-x divide-white/20", children: [
+        /* @__PURE__ */ jsxDEV("div", { className: "px-4", children: [
+          /* @__PURE__ */ jsxDEV("div", { className: "text-xl md:text-2xl text-white/80 mb-2", children: "Total Tips Received" }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 383,
+            columnNumber: 33
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "text-4xl md:text-5xl font-bold text-yellow-300", children: totalTipsReceived }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 384,
+            columnNumber: 33
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "text-white/60", children: "credits" }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 385,
+            columnNumber: 33
+          }, this)
+        ] }, void 0, true, {
+          fileName: "<stdin>",
+          lineNumber: 382,
+          columnNumber: 29
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "px-4 pt-4 md:pt-0 border-t md:border-t-0 border-white/20", children: [
+          /* @__PURE__ */ jsxDEV("div", { className: "text-xl md:text-2xl text-white/80 mb-2", children: "Redistribution Pool" }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 388,
+            columnNumber: 33
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "text-4xl md:text-5xl font-bold text-blue-300", children: redistributionPool }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 389,
+            columnNumber: 33
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "text-white/60", children: "credits" }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 390,
+            columnNumber: 33
+          }, this)
+        ] }, void 0, true, {
+          fileName: "<stdin>",
+          lineNumber: 387,
+          columnNumber: 29
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "px-4 pt-4 md:pt-0 border-t md:border-t-0 border-white/20", children: [
+          /* @__PURE__ */ jsxDEV("div", { className: "text-xl md:text-2xl text-white/80 mb-2", children: "Total Redistributed" }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 393,
+            columnNumber: 33
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "text-4xl md:text-5xl font-bold text-green-300", children: totalRedistributed }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 394,
+            columnNumber: 33
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "text-white/60", children: "credits" }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 395,
+            columnNumber: 33
+          }, this)
+        ] }, void 0, true, {
+          fileName: "<stdin>",
+          lineNumber: 392,
+          columnNumber: 29
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "px-4 pt-4 md:pt-0 border-t md:border-t-0 border-white/20", children: [
+          /* @__PURE__ */ jsxDEV("div", { className: "text-xl md:text-2xl text-white/80 mb-2", children: "Redistribution Offset" }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 398,
+            columnNumber: 33
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: `text-4xl md:text-5xl font-bold ${redistributionOffset > 0 ? "text-red-400" : redistributionOffset < 0 ? "text-green-300" : "text-teal-300"}`, children: redistributionOffset > 0 ? `-${redistributionOffset}` : redistributionOffset < 0 ? `+${Math.abs(redistributionOffset)}` : "0" }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 399,
+            columnNumber: 33
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "text-white/60", children: redistributionOffset > 0 ? "Under" : redistributionOffset < 0 ? "Over" : "Balanced" }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 408,
+            columnNumber: 33
+          }, this)
+        ] }, void 0, true, {
+          fileName: "<stdin>",
+          lineNumber: 397,
+          columnNumber: 29
+        }, this)
+      ] }, void 0, true, {
+        fileName: "<stdin>",
+        lineNumber: 381,
         columnNumber: 25
       }, this) }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 345,
+        lineNumber: 380,
         columnNumber: 21
       }, this)
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 303,
+      lineNumber: 338,
       columnNumber: 17
     }, this),
     /* @__PURE__ */ jsxDEV("div", { className: "grid md:grid-cols-2 gap-8 mb-12", children: [
       /* @__PURE__ */ jsxDEV("div", { className: "glass-effect rounded-2xl p-8 tip-card", children: [
         /* @__PURE__ */ jsxDEV("h2", { className: "text-3xl font-bold text-white mb-6", children: "\u{1F4B0} Tip Me!" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 383,
+          lineNumber: 418,
           columnNumber: 25
         }, this),
         /* @__PURE__ */ jsxDEV("p", { className: "text-white/80 mb-6", children: "Any tips you send will be automatically redistributed. Half of all received tips gets sent to other projects in the community." }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 384,
+          lineNumber: 419,
           columnNumber: 25
         }, this),
         /* @__PURE__ */ jsxDEV(
@@ -430,100 +486,100 @@ function App() {
           false,
           {
             fileName: "<stdin>",
-            lineNumber: 388,
+            lineNumber: 423,
             columnNumber: 25
           },
           this
         ),
         isPollingForTip && !effectivelyHalted && /* @__PURE__ */ jsxDEV("p", { className: "text-white/60 text-sm mt-2 text-center", children: "Checking for your tip every 7 seconds..." }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 400,
+          lineNumber: 435,
           columnNumber: 29
         }, this)
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 382,
+        lineNumber: 417,
         columnNumber: 21
       }, this),
       /* @__PURE__ */ jsxDEV("div", { className: "glass-effect rounded-2xl p-8 tip-card", children: [
         /* @__PURE__ */ jsxDEV("h2", { className: "text-3xl font-bold text-white mb-6", children: "\u{1F3C6} How It Works" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 407,
+          lineNumber: 442,
           columnNumber: 25
         }, this),
         /* @__PURE__ */ jsxDEV("div", { className: "space-y-4 text-white/80", children: [
           /* @__PURE__ */ jsxDEV("div", { className: "flex items-center", children: [
             /* @__PURE__ */ jsxDEV("div", { className: "w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-sm font-bold mr-4", children: "1" }, void 0, false, {
               fileName: "<stdin>",
-              lineNumber: 410,
+              lineNumber: 445,
               columnNumber: 33
             }, this),
             /* @__PURE__ */ jsxDEV("div", { children: "You tip any amount to this project" }, void 0, false, {
               fileName: "<stdin>",
-              lineNumber: 411,
+              lineNumber: 446,
               columnNumber: 33
             }, this)
           ] }, void 0, true, {
             fileName: "<stdin>",
-            lineNumber: 409,
+            lineNumber: 444,
             columnNumber: 29
           }, this),
           /* @__PURE__ */ jsxDEV("div", { className: "flex items-center", children: [
             /* @__PURE__ */ jsxDEV("div", { className: "w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-sm font-bold mr-4", children: "2" }, void 0, false, {
               fileName: "<stdin>",
-              lineNumber: 414,
+              lineNumber: 449,
               columnNumber: 33
             }, this),
             /* @__PURE__ */ jsxDEV("div", { children: "Your tip gets added to the leaderboard" }, void 0, false, {
               fileName: "<stdin>",
-              lineNumber: 415,
+              lineNumber: 450,
               columnNumber: 33
             }, this)
           ] }, void 0, true, {
             fileName: "<stdin>",
-            lineNumber: 413,
+            lineNumber: 448,
             columnNumber: 29
           }, this),
           /* @__PURE__ */ jsxDEV("div", { className: "flex items-center", children: [
             /* @__PURE__ */ jsxDEV("div", { className: "w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-sm font-bold mr-4", children: "3" }, void 0, false, {
               fileName: "<stdin>",
-              lineNumber: 418,
+              lineNumber: 453,
               columnNumber: 33
             }, this),
             /* @__PURE__ */ jsxDEV("div", { children: "Half of total tips get redistributed to other projects" }, void 0, false, {
               fileName: "<stdin>",
-              lineNumber: 419,
+              lineNumber: 454,
               columnNumber: 33
             }, this)
           ] }, void 0, true, {
             fileName: "<stdin>",
-            lineNumber: 417,
+            lineNumber: 452,
             columnNumber: 29
           }, this)
         ] }, void 0, true, {
           fileName: "<stdin>",
-          lineNumber: 408,
+          lineNumber: 443,
           columnNumber: 25
         }, this)
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 406,
+        lineNumber: 441,
         columnNumber: 21
       }, this)
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 381,
+      lineNumber: 416,
       columnNumber: 17
     }, this),
     /* @__PURE__ */ jsxDEV("div", { className: "glass-effect rounded-2xl p-8 mb-8", children: [
       /* @__PURE__ */ jsxDEV("h2", { className: "text-3xl font-bold text-white mb-6", children: "\u{1F3C6} Tip Leaderboard" }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 427,
+        lineNumber: 462,
         columnNumber: 21
       }, this),
       leaderboardLoading ? /* @__PURE__ */ jsxDEV("div", { className: "text-white/80", children: "Loading leaderboard..." }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 429,
+        lineNumber: 464,
         columnNumber: 25
       }, this) : leaderboard && leaderboard.length > 0 ? /* @__PURE__ */ jsxDEV("div", { className: "space-y-4", children: leaderboard.map((entry, index) => /* @__PURE__ */ jsxDEV("div", { className: "bg-white/10 rounded-xl p-4 flex items-center justify-between", children: [
         /* @__PURE__ */ jsxDEV("div", { className: "flex items-center", children: [
@@ -532,7 +588,7 @@ function App() {
             index + 1
           ] }, void 0, true, {
             fileName: "<stdin>",
-            lineNumber: 435,
+            lineNumber: 470,
             columnNumber: 41
           }, this),
           /* @__PURE__ */ jsxDEV(
@@ -546,7 +602,7 @@ function App() {
             false,
             {
               fileName: "<stdin>",
-              lineNumber: 438,
+              lineNumber: 473,
               columnNumber: 41
             },
             this
@@ -557,7 +613,7 @@ function App() {
               entry.username
             ] }, void 0, true, {
               fileName: "<stdin>",
-              lineNumber: 444,
+              lineNumber: 479,
               columnNumber: 45
             }, this),
             /* @__PURE__ */ jsxDEV("div", { className: "text-white/60 text-sm", children: [
@@ -565,67 +621,67 @@ function App() {
               " tips"
             ] }, void 0, true, {
               fileName: "<stdin>",
-              lineNumber: 445,
+              lineNumber: 480,
               columnNumber: 45
             }, this)
           ] }, void 0, true, {
             fileName: "<stdin>",
-            lineNumber: 443,
+            lineNumber: 478,
             columnNumber: 41
           }, this)
         ] }, void 0, true, {
           fileName: "<stdin>",
-          lineNumber: 434,
+          lineNumber: 469,
           columnNumber: 37
         }, this),
         /* @__PURE__ */ jsxDEV("div", { className: "text-right", children: [
           /* @__PURE__ */ jsxDEV("div", { className: "text-2xl font-bold text-green-400", children: entry.total_amount }, void 0, false, {
             fileName: "<stdin>",
-            lineNumber: 449,
+            lineNumber: 484,
             columnNumber: 41
           }, this),
           /* @__PURE__ */ jsxDEV("div", { className: "text-white/60 text-sm", children: "credits" }, void 0, false, {
             fileName: "<stdin>",
-            lineNumber: 450,
+            lineNumber: 485,
             columnNumber: 41
           }, this)
         ] }, void 0, true, {
           fileName: "<stdin>",
-          lineNumber: 448,
+          lineNumber: 483,
           columnNumber: 37
         }, this)
       ] }, entry.id, true, {
         fileName: "<stdin>",
-        lineNumber: 433,
+        lineNumber: 468,
         columnNumber: 33
       }, this)) }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 431,
+        lineNumber: 466,
         columnNumber: 25
       }, this) : /* @__PURE__ */ jsxDEV("div", { className: "text-white/80 text-center py-12", children: "No tips yet! Be the first to tip and claim the top spot! \u{1F680}" }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 456,
+        lineNumber: 491,
         columnNumber: 25
       }, this)
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 426,
+      lineNumber: 461,
       columnNumber: 17
     }, this),
     /* @__PURE__ */ jsxDEV("div", { className: "glass-effect rounded-2xl p-8 mb-8", children: [
       /* @__PURE__ */ jsxDEV("h2", { className: "text-3xl font-bold text-white mb-6", children: "\u{1F3AF} Tipped Projects" }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 464,
+        lineNumber: 499,
         columnNumber: 21
       }, this),
       /* @__PURE__ */ jsxDEV("p", { className: "text-white/80 mb-6", children: "Projects that have been verified to receive tips from this redistribution system." }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 465,
+        lineNumber: 500,
         columnNumber: 21
       }, this),
       projectsLoading ? /* @__PURE__ */ jsxDEV("div", { className: "text-white/80", children: "Loading tipped projects..." }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 469,
+        lineNumber: 504,
         columnNumber: 25
       }, this) : tippedProjects && tippedProjects.length > 0 ? /* @__PURE__ */ jsxDEV("div", { className: "space-y-4", children: tippedProjects.filter((project2) => project2.verification_status === "verified").sort((a, b) => new Date(b.metadata?.latest_tip_timestamp || 0) - new Date(a.metadata?.latest_tip_timestamp || 0)).map((project2) => /* @__PURE__ */ jsxDEV("div", { className: "bg-white/10 rounded-xl p-6", children: /* @__PURE__ */ jsxDEV("div", { className: "flex items-start gap-4", children: [
         project2.metadata?.project_thumbnail && /* @__PURE__ */ jsxDEV(
@@ -639,7 +695,7 @@ function App() {
           false,
           {
             fileName: "<stdin>",
-            lineNumber: 479,
+            lineNumber: 514,
             columnNumber: 45
           },
           this
@@ -658,7 +714,7 @@ function App() {
                   " ",
                   /* @__PURE__ */ jsxDEV("span", { className: "inline-block transition-transform group-hover:translate-x-1", children: "\u2192" }, void 0, false, {
                     fileName: "<stdin>",
-                    lineNumber: 493,
+                    lineNumber: 528,
                     columnNumber: 109
                   }, this)
                 ]
@@ -667,7 +723,7 @@ function App() {
               true,
               {
                 fileName: "<stdin>",
-                lineNumber: 487,
+                lineNumber: 522,
                 columnNumber: 49
               },
               this
@@ -675,28 +731,28 @@ function App() {
             /* @__PURE__ */ jsxDEV("div", { className: "text-right", children: [
               /* @__PURE__ */ jsxDEV("div", { className: "text-2xl font-bold text-green-400", children: project2.verified_amount || 0 }, void 0, false, {
                 fileName: "<stdin>",
-                lineNumber: 496,
+                lineNumber: 531,
                 columnNumber: 53
               }, this),
               /* @__PURE__ */ jsxDEV("div", { className: "text-white/60 text-sm", children: "credits tipped" }, void 0, false, {
                 fileName: "<stdin>",
-                lineNumber: 497,
+                lineNumber: 532,
                 columnNumber: 53
               }, this)
             ] }, void 0, true, {
               fileName: "<stdin>",
-              lineNumber: 495,
+              lineNumber: 530,
               columnNumber: 49
             }, this)
           ] }, void 0, true, {
             fileName: "<stdin>",
-            lineNumber: 486,
+            lineNumber: 521,
             columnNumber: 45
           }, this),
           project2.metadata?.assigned_tippers && leaderboard && /* @__PURE__ */ jsxDEV("div", { className: "mt-4", children: [
             /* @__PURE__ */ jsxDEV("h4", { className: "text-sm text-white/80 mb-2", children: "Funded By:" }, void 0, false, {
               fileName: "<stdin>",
-              lineNumber: 502,
+              lineNumber: 537,
               columnNumber: 53
             }, this),
             /* @__PURE__ */ jsxDEV("div", { className: "flex items-center -space-x-2", children: project2.metadata.assigned_tippers.map((tipperId) => {
@@ -714,19 +770,19 @@ function App() {
                 false,
                 {
                   fileName: "<stdin>",
-                  lineNumber: 508,
+                  lineNumber: 543,
                   columnNumber: 65
                 },
                 this
               );
             }) }, void 0, false, {
               fileName: "<stdin>",
-              lineNumber: 503,
+              lineNumber: 538,
               columnNumber: 53
             }, this)
           ] }, void 0, true, {
             fileName: "<stdin>",
-            lineNumber: 501,
+            lineNumber: 536,
             columnNumber: 49
           }, this),
           /* @__PURE__ */ jsxDEV("div", { className: "flex justify-between items-center text-sm text-white/60 mt-2", children: [
@@ -735,7 +791,7 @@ function App() {
               project2.metadata?.tip_comments?.length || 0
             ] }, void 0, true, {
               fileName: "<stdin>",
-              lineNumber: 521,
+              lineNumber: 556,
               columnNumber: 49
             }, this),
             project2.metadata?.latest_tip_timestamp && /* @__PURE__ */ jsxDEV("div", { children: [
@@ -743,46 +799,46 @@ function App() {
               new Date(project2.metadata.latest_tip_timestamp).toLocaleString()
             ] }, void 0, true, {
               fileName: "<stdin>",
-              lineNumber: 525,
+              lineNumber: 560,
               columnNumber: 53
             }, this)
           ] }, void 0, true, {
             fileName: "<stdin>",
-            lineNumber: 520,
+            lineNumber: 555,
             columnNumber: 45
           }, this)
         ] }, void 0, true, {
           fileName: "<stdin>",
-          lineNumber: 485,
+          lineNumber: 520,
           columnNumber: 41
         }, this)
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 477,
+        lineNumber: 512,
         columnNumber: 37
       }, this) }, project2.id, false, {
         fileName: "<stdin>",
-        lineNumber: 476,
+        lineNumber: 511,
         columnNumber: 33
       }, this)) }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 471,
+        lineNumber: 506,
         columnNumber: 25
       }, this) : /* @__PURE__ */ jsxDEV("div", { className: "text-white/80 text-center py-8", children: "No verified tipped projects yet." }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 536,
+        lineNumber: 571,
         columnNumber: 25
       }, this)
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 463,
+      lineNumber: 498,
       columnNumber: 17
     }, this),
     isCreator && /* @__PURE__ */ jsxDEV("div", { className: "glass-effect rounded-2xl p-8", children: [
       /* @__PURE__ */ jsxDEV("div", { className: "flex justify-between items-center mb-6", children: [
         /* @__PURE__ */ jsxDEV("h2", { className: "text-3xl font-bold text-white", children: "\u2699\uFE0F Admin Panel" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 546,
+          lineNumber: 581,
           columnNumber: 29
         }, this),
         /* @__PURE__ */ jsxDEV(
@@ -799,14 +855,14 @@ function App() {
           true,
           {
             fileName: "<stdin>",
-            lineNumber: 547,
+            lineNumber: 582,
             columnNumber: 29
           },
           this
         )
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 545,
+        lineNumber: 580,
         columnNumber: 25
       }, this),
       showAdmin && /* @__PURE__ */ jsxDEV(
@@ -825,23 +881,600 @@ function App() {
         false,
         {
           fileName: "<stdin>",
-          lineNumber: 556,
+          lineNumber: 591,
           columnNumber: 29
         },
         this
       )
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 544,
+      lineNumber: 579,
       columnNumber: 21
     }, this)
   ] }, void 0, true, {
     fileName: "<stdin>",
-    lineNumber: 302,
+    lineNumber: 315,
     columnNumber: 13
   }, this) }, void 0, false, {
     fileName: "<stdin>",
-    lineNumber: 301,
+    lineNumber: 314,
+    columnNumber: 9
+  }, this);
+}
+function ProjectGalleryModal({ comments, commentsLoading, currentUser, project, onClose }) {
+  const [showAddProject, setShowAddProject] = useState(false);
+  const [newProjectInput, setNewProjectInput] = useState("");
+  const [searchUsername, setSearchUsername] = useState("");
+  const [isPosting, setIsPosting] = useState(false);
+  const [userProjects, setUserProjects] = useState([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const projectComments = useMemo(() => {
+    if (!comments) return [];
+    return comments.filter((comment) => {
+      if (!comment.raw_content) return false;
+      const projectUrlRegex = /https:\/\/websim\.com\/(?:p\/([a-z0-9_-]{20})|@([a-zA-Z0-9_]{3,32})\/([a-zA-Z0-9-]{3,50})(?:\/v(\d+))?/g;
+      return projectUrlRegex.test(comment.raw_content);
+    });
+  }, [comments]);
+  const extractProjectInfo = (text) => {
+    if (!text) return [];
+    const projectUrlRegex = /https:\/\/websim\.com\/(?:p\/([a-z0-9_-]{20})|@([a-zA-Z0-9_]{3,32})\/([a-zA-Z0-9-]{3,50})(?:\/v(\d+))?/g;
+    const matches = [...text.matchAll(projectUrlRegex)];
+    return matches.map((match) => ({
+      url: match[0],
+      projectId: match[1],
+      username: match[2],
+      slug: match[3],
+      version: match[4] ? parseInt(match[4]) : null
+    }));
+  };
+  const searchUserProjects = async () => {
+    if (!searchUsername.trim()) return;
+    setIsSearching(true);
+    try {
+      const response = await fetch(`/api/v1/users/${searchUsername}/projects?posted=true&first=20`);
+      if (response.ok) {
+        const data = await response.json();
+        setUserProjects(data.projects.data || []);
+      } else {
+        alert("User not found or has no projects");
+        setUserProjects([]);
+      }
+    } catch (error) {
+      console.error("Error searching user projects:", error);
+      alert("Error searching for user projects");
+      setUserProjects([]);
+    } finally {
+      setIsSearching(false);
+    }
+  };
+  const addProjectComment = async (projectUrl, projectTitle = "") => {
+    setIsPosting(true);
+    try {
+      const commentText = projectTitle ? `Check out this awesome project: ${projectTitle}
+
+${projectUrl}` : `Check out this project: ${projectUrl}`;
+      await window.websim.postComment({
+        content: commentText
+      });
+      setNewProjectInput("");
+      setSearchUsername("");
+      setUserProjects([]);
+      setShowAddProject(false);
+    } catch (error) {
+      console.error("Failed to post project comment:", error);
+      alert("Failed to post comment");
+    } finally {
+      setIsPosting(false);
+    }
+  };
+  const handleManualAdd = () => {
+    if (!newProjectInput.trim()) return;
+    const isValidUrl = /https:\/\/websim\.com\/(?:p\/[a-z0-9_-]{20}|@[a-zA-Z0-9_]{3,32}\/[a-zA-Z0-9-]{3,50}(?:\/v\d+)?/.test(newProjectInput);
+    if (!isValidUrl) {
+      alert("Please enter a valid WebSim project URL");
+      return;
+    }
+    addProjectComment(newProjectInput);
+  };
+  return /* @__PURE__ */ jsxDEV("div", { className: "fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4", children: [
+    /* @__PURE__ */ jsxDEV("div", { className: "bg-gray-900 rounded-2xl max-w-6xl w-full max-h-[90vh] overflow-hidden", children: [
+      /* @__PURE__ */ jsxDEV("div", { className: "p-6 border-b border-gray-700 flex justify-between items-center", children: [
+        /* @__PURE__ */ jsxDEV("h2", { className: "text-2xl font-bold text-white", children: "\u{1F3A8} Project Gallery" }, void 0, false, {
+          fileName: "<stdin>",
+          lineNumber: 708,
+          columnNumber: 21
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "flex items-center gap-3", children: [
+          /* @__PURE__ */ jsxDEV(
+            "button",
+            {
+              onClick: () => setShowAddProject(true),
+              className: "bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2",
+              children: [
+                /* @__PURE__ */ jsxDEV("span", { children: "+" }, void 0, false, {
+                  fileName: "<stdin>",
+                  lineNumber: 714,
+                  columnNumber: 29
+                }, this),
+                "Add Project"
+              ]
+            },
+            void 0,
+            true,
+            {
+              fileName: "<stdin>",
+              lineNumber: 710,
+              columnNumber: 25
+            },
+            this
+          ),
+          /* @__PURE__ */ jsxDEV(
+            "button",
+            {
+              onClick: onClose,
+              className: "text-gray-400 hover:text-white text-2xl",
+              children: "\xD7"
+            },
+            void 0,
+            false,
+            {
+              fileName: "<stdin>",
+              lineNumber: 717,
+              columnNumber: 25
+            },
+            this
+          )
+        ] }, void 0, true, {
+          fileName: "<stdin>",
+          lineNumber: 709,
+          columnNumber: 21
+        }, this)
+      ] }, void 0, true, {
+        fileName: "<stdin>",
+        lineNumber: 707,
+        columnNumber: 17
+      }, this),
+      /* @__PURE__ */ jsxDEV("div", { className: "p-6 overflow-y-auto max-h-[calc(90vh-120px)]", children: commentsLoading ? /* @__PURE__ */ jsxDEV("div", { className: "text-center text-white/70 py-12", children: "Loading comments..." }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 728,
+        columnNumber: 25
+      }, this) : projectComments.length === 0 ? /* @__PURE__ */ jsxDEV("div", { className: "text-center text-white/70 py-12", children: [
+        /* @__PURE__ */ jsxDEV("p", { className: "text-xl mb-4", children: "No projects shared yet!" }, void 0, false, {
+          fileName: "<stdin>",
+          lineNumber: 731,
+          columnNumber: 29
+        }, this),
+        /* @__PURE__ */ jsxDEV("p", { children: 'Be the first to share a project by clicking the "Add Project" button above.' }, void 0, false, {
+          fileName: "<stdin>",
+          lineNumber: 732,
+          columnNumber: 29
+        }, this)
+      ] }, void 0, true, {
+        fileName: "<stdin>",
+        lineNumber: 730,
+        columnNumber: 25
+      }, this) : /* @__PURE__ */ jsxDEV("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6", children: projectComments.map((comment) => {
+        const projects = extractProjectInfo(comment.raw_content);
+        return projects.map((proj, idx) => /* @__PURE__ */ jsxDEV(
+          ProjectCard,
+          {
+            projectInfo: proj,
+            comment
+          },
+          `${comment.id}-${idx}`,
+          false,
+          {
+            fileName: "<stdin>",
+            lineNumber: 739,
+            columnNumber: 37
+          },
+          this
+        ));
+      }) }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 735,
+        columnNumber: 25
+      }, this) }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 726,
+        columnNumber: 17
+      }, this)
+    ] }, void 0, true, {
+      fileName: "<stdin>",
+      lineNumber: 706,
+      columnNumber: 13
+    }, this),
+    showAddProject && /* @__PURE__ */ jsxDEV("div", { className: "absolute inset-0 bg-black/50 flex items-center justify-center p-4", children: /* @__PURE__ */ jsxDEV("div", { className: "bg-gray-800 rounded-xl max-w-2xl w-full p-6", children: [
+      /* @__PURE__ */ jsxDEV("div", { className: "flex justify-between items-center mb-6", children: [
+        /* @__PURE__ */ jsxDEV("h3", { className: "text-xl font-bold text-white", children: "Add Project to Gallery" }, void 0, false, {
+          fileName: "<stdin>",
+          lineNumber: 756,
+          columnNumber: 29
+        }, this),
+        /* @__PURE__ */ jsxDEV(
+          "button",
+          {
+            onClick: () => {
+              setShowAddProject(false);
+              setNewProjectInput("");
+              setSearchUsername("");
+              setUserProjects([]);
+            },
+            className: "text-gray-400 hover:text-white text-xl",
+            children: "\xD7"
+          },
+          void 0,
+          false,
+          {
+            fileName: "<stdin>",
+            lineNumber: 757,
+            columnNumber: 29
+          },
+          this
+        )
+      ] }, void 0, true, {
+        fileName: "<stdin>",
+        lineNumber: 755,
+        columnNumber: 25
+      }, this),
+      /* @__PURE__ */ jsxDEV("div", { className: "space-y-6", children: [
+        /* @__PURE__ */ jsxDEV("div", { children: [
+          /* @__PURE__ */ jsxDEV("label", { className: "block text-white/80 text-sm font-medium mb-2", children: "Project URL" }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 773,
+            columnNumber: 33
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "flex gap-2", children: [
+            /* @__PURE__ */ jsxDEV(
+              "input",
+              {
+                type: "text",
+                value: newProjectInput,
+                onChange: (e) => setNewProjectInput(e.target.value),
+                placeholder: "https://websim.com/p/project_id or https://websim.com/@username/slug-name",
+                className: "flex-1 bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white placeholder-gray-400"
+              },
+              void 0,
+              false,
+              {
+                fileName: "<stdin>",
+                lineNumber: 777,
+                columnNumber: 37
+              },
+              this
+            ),
+            /* @__PURE__ */ jsxDEV(
+              "button",
+              {
+                onClick: handleManualAdd,
+                disabled: isPosting || !newProjectInput.trim(),
+                className: "bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg font-medium",
+                children: isPosting ? "Posting..." : "Add"
+              },
+              void 0,
+              false,
+              {
+                fileName: "<stdin>",
+                lineNumber: 784,
+                columnNumber: 37
+              },
+              this
+            )
+          ] }, void 0, true, {
+            fileName: "<stdin>",
+            lineNumber: 776,
+            columnNumber: 33
+          }, this)
+        ] }, void 0, true, {
+          fileName: "<stdin>",
+          lineNumber: 772,
+          columnNumber: 29
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "border-t border-gray-600 pt-6", children: [
+          /* @__PURE__ */ jsxDEV("label", { className: "block text-white/80 text-sm font-medium mb-2", children: "Or Browse User's Projects" }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 795,
+            columnNumber: 33
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "flex gap-2 mb-4", children: [
+            /* @__PURE__ */ jsxDEV(
+              "input",
+              {
+                type: "text",
+                value: searchUsername,
+                onChange: (e) => setSearchUsername(e.target.value),
+                placeholder: "Enter username to browse their projects",
+                className: "flex-1 bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white placeholder-gray-400",
+                onKeyDown: (e) => e.key === "Enter" && searchUserProjects()
+              },
+              void 0,
+              false,
+              {
+                fileName: "<stdin>",
+                lineNumber: 799,
+                columnNumber: 37
+              },
+              this
+            ),
+            /* @__PURE__ */ jsxDEV(
+              "button",
+              {
+                onClick: searchUserProjects,
+                disabled: isSearching || !searchUsername.trim(),
+                className: "bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg font-medium",
+                children: isSearching ? "Searching..." : "Search"
+              },
+              void 0,
+              false,
+              {
+                fileName: "<stdin>",
+                lineNumber: 807,
+                columnNumber: 37
+              },
+              this
+            )
+          ] }, void 0, true, {
+            fileName: "<stdin>",
+            lineNumber: 798,
+            columnNumber: 33
+          }, this),
+          userProjects.length > 0 && /* @__PURE__ */ jsxDEV("div", { className: "max-h-60 overflow-y-auto space-y-2", children: userProjects.map((proj) => /* @__PURE__ */ jsxDEV("div", { className: "bg-gray-700 rounded-lg p-3 flex justify-between items-center", children: [
+            /* @__PURE__ */ jsxDEV("div", { children: [
+              /* @__PURE__ */ jsxDEV("div", { className: "text-white font-medium", children: proj.project.title || "Untitled Project" }, void 0, false, {
+                fileName: "<stdin>",
+                lineNumber: 821,
+                columnNumber: 53
+              }, this),
+              /* @__PURE__ */ jsxDEV("div", { className: "text-gray-400 text-sm", children: proj.project.slug ? `@${searchUsername}/${proj.project.slug}` : `ID: ${proj.project.id}` }, void 0, false, {
+                fileName: "<stdin>",
+                lineNumber: 824,
+                columnNumber: 53
+              }, this)
+            ] }, void 0, true, {
+              fileName: "<stdin>",
+              lineNumber: 820,
+              columnNumber: 49
+            }, this),
+            /* @__PURE__ */ jsxDEV(
+              "button",
+              {
+                onClick: () => {
+                  const projectUrl = proj.project.slug ? `https://websim.com/@${searchUsername}/${proj.project.slug}` : `https://websim.com/p/${proj.project.id}`;
+                  addProjectComment(projectUrl, proj.project.title);
+                },
+                disabled: isPosting,
+                className: "bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white px-3 py-1 rounded text-sm",
+                children: isPosting ? "Adding..." : "Add"
+              },
+              void 0,
+              false,
+              {
+                fileName: "<stdin>",
+                lineNumber: 828,
+                columnNumber: 49
+              },
+              this
+            )
+          ] }, proj.cursor, true, {
+            fileName: "<stdin>",
+            lineNumber: 819,
+            columnNumber: 45
+          }, this)) }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 817,
+            columnNumber: 37
+          }, this)
+        ] }, void 0, true, {
+          fileName: "<stdin>",
+          lineNumber: 794,
+          columnNumber: 29
+        }, this)
+      ] }, void 0, true, {
+        fileName: "<stdin>",
+        lineNumber: 770,
+        columnNumber: 25
+      }, this)
+    ] }, void 0, true, {
+      fileName: "<stdin>",
+      lineNumber: 754,
+      columnNumber: 21
+    }, this) }, void 0, false, {
+      fileName: "<stdin>",
+      lineNumber: 753,
+      columnNumber: 17
+    }, this)
+  ] }, void 0, true, {
+    fileName: "<stdin>",
+    lineNumber: 705,
+    columnNumber: 9
+  }, this);
+}
+function ProjectCard({ projectInfo, comment }) {
+  const [projectData, setProjectData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    const fetchProjectData = async () => {
+      try {
+        let apiUrl;
+        if (projectInfo.projectId) {
+          apiUrl = `/api/v1/projects/${projectInfo.projectId}`;
+        } else if (projectInfo.username && projectInfo.slug) {
+          apiUrl = `/api/v1/users/${projectInfo.username}/slugs/${projectInfo.slug}`;
+        }
+        if (apiUrl) {
+          const response = await fetch(apiUrl);
+          if (response.ok) {
+            const data = await response.json();
+            setProjectData(data);
+          } else {
+            setError(true);
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching project data:", err);
+        setError(true);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProjectData();
+  }, [projectInfo]);
+  if (loading) {
+    return /* @__PURE__ */ jsxDEV("div", { className: "bg-gray-800 rounded-lg p-4 animate-pulse", children: [
+      /* @__PURE__ */ jsxDEV("div", { className: "bg-gray-700 h-32 rounded-lg mb-3" }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 894,
+        columnNumber: 17
+      }, this),
+      /* @__PURE__ */ jsxDEV("div", { className: "bg-gray-700 h-4 rounded mb-2" }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 895,
+        columnNumber: 17
+      }, this),
+      /* @__PURE__ */ jsxDEV("div", { className: "bg-gray-700 h-3 rounded w-2/3" }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 896,
+        columnNumber: 17
+      }, this)
+    ] }, void 0, true, {
+      fileName: "<stdin>",
+      lineNumber: 893,
+      columnNumber: 13
+    }, this);
+  }
+  if (error || !projectData) {
+    return /* @__PURE__ */ jsxDEV("div", { className: "bg-gray-800 rounded-lg p-4 border border-red-500/30", children: [
+      /* @__PURE__ */ jsxDEV("div", { className: "bg-gray-700 h-32 rounded-lg mb-3 flex items-center justify-center", children: /* @__PURE__ */ jsxDEV("span", { className: "text-red-400", children: "\u274C" }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 905,
+        columnNumber: 21
+      }, this) }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 904,
+        columnNumber: 17
+      }, this),
+      /* @__PURE__ */ jsxDEV("div", { className: "text-red-400 text-sm", children: "Failed to load project" }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 907,
+        columnNumber: 17
+      }, this),
+      /* @__PURE__ */ jsxDEV(
+        "a",
+        {
+          href: projectInfo.url,
+          target: "_blank",
+          rel: "noopener noreferrer",
+          className: "text-blue-300 hover:text-blue-200 text-sm break-all",
+          children: projectInfo.url
+        },
+        void 0,
+        false,
+        {
+          fileName: "<stdin>",
+          lineNumber: 908,
+          columnNumber: 17
+        },
+        this
+      )
+    ] }, void 0, true, {
+      fileName: "<stdin>",
+      lineNumber: 903,
+      columnNumber: 13
+    }, this);
+  }
+  const project = projectData.project;
+  const site = projectData.site;
+  const thumbnailUrl = project.thumbnail?.url || (site?.id ? `https://images.websim.com/v1/site/${site.id}/600` : null);
+  return /* @__PURE__ */ jsxDEV("div", { className: "bg-gray-800 rounded-lg overflow-hidden hover:bg-gray-700 transition-colors", children: [
+    /* @__PURE__ */ jsxDEV("a", { href: projectInfo.url, target: "_blank", rel: "noopener noreferrer", children: /* @__PURE__ */ jsxDEV("div", { className: "aspect-video bg-gray-700 flex items-center justify-center", children: thumbnailUrl ? /* @__PURE__ */ jsxDEV(
+      "img",
+      {
+        src: thumbnailUrl,
+        alt: project.title || "Project thumbnail",
+        className: "w-full h-full object-cover"
+      },
+      void 0,
+      false,
+      {
+        fileName: "<stdin>",
+        lineNumber: 929,
+        columnNumber: 25
+      },
+      this
+    ) : /* @__PURE__ */ jsxDEV("span", { className: "text-gray-500 text-4xl", children: "\u{1F310}" }, void 0, false, {
+      fileName: "<stdin>",
+      lineNumber: 935,
+      columnNumber: 25
+    }, this) }, void 0, false, {
+      fileName: "<stdin>",
+      lineNumber: 927,
+      columnNumber: 17
+    }, this) }, void 0, false, {
+      fileName: "<stdin>",
+      lineNumber: 926,
+      columnNumber: 13
+    }, this),
+    /* @__PURE__ */ jsxDEV("div", { className: "p-4", children: [
+      /* @__PURE__ */ jsxDEV("h3", { className: "font-semibold text-white mb-1 truncate", children: project.title || "Untitled Project" }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 941,
+        columnNumber: 17
+      }, this),
+      /* @__PURE__ */ jsxDEV("p", { className: "text-gray-400 text-sm mb-2", children: [
+        "by @",
+        project.created_by.username
+      ] }, void 0, true, {
+        fileName: "<stdin>",
+        lineNumber: 944,
+        columnNumber: 17
+      }, this),
+      /* @__PURE__ */ jsxDEV("div", { className: "text-xs text-gray-500 flex items-center justify-between", children: [
+        /* @__PURE__ */ jsxDEV("span", { children: [
+          "Shared by @",
+          comment.username
+        ] }, void 0, true, {
+          fileName: "<stdin>",
+          lineNumber: 948,
+          columnNumber: 21
+        }, this),
+        /* @__PURE__ */ jsxDEV("span", { children: new Date(comment.created_at).toLocaleDateString() }, void 0, false, {
+          fileName: "<stdin>",
+          lineNumber: 949,
+          columnNumber: 21
+        }, this)
+      ] }, void 0, true, {
+        fileName: "<stdin>",
+        lineNumber: 947,
+        columnNumber: 17
+      }, this),
+      /* @__PURE__ */ jsxDEV(
+        "a",
+        {
+          href: projectInfo.url,
+          target: "_blank",
+          rel: "noopener noreferrer",
+          className: "inline-block mt-2 text-blue-300 hover:text-blue-200 text-sm",
+          children: "Visit Project \u2192"
+        },
+        void 0,
+        false,
+        {
+          fileName: "<stdin>",
+          lineNumber: 951,
+          columnNumber: 17
+        },
+        this
+      )
+    ] }, void 0, true, {
+      fileName: "<stdin>",
+      lineNumber: 940,
+      columnNumber: 13
+    }, this)
+  ] }, void 0, true, {
+    fileName: "<stdin>",
+    lineNumber: 925,
     columnNumber: 9
   }, this);
 }
@@ -1045,47 +1678,47 @@ function AdminPanel({ tippedProjects, leaderboard, isHalted, effectivelyHalted, 
     /* @__PURE__ */ jsxDEV("div", { children: [
       /* @__PURE__ */ jsxDEV("h3", { className: "text-xl font-semibold text-white mb-4", children: "System Control" }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 812,
+        lineNumber: 1202,
         columnNumber: 18
       }, this),
       shouldBeAutoHalted && !isHalted && /* @__PURE__ */ jsxDEV("div", { className: "bg-yellow-800 border border-yellow-600 text-yellow-100 p-4 rounded-lg mb-4", children: [
         /* @__PURE__ */ jsxDEV("h4", { className: "font-bold text-white", children: "\u26A0\uFE0F Auto-Halt Threshold Reached" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 817,
+          lineNumber: 1207,
           columnNumber: 26
         }, this),
         /* @__PURE__ */ jsxDEV("p", { className: "text-sm", children: "The auto-halt condition has been met. The system should be automatically halted." }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 818,
+          lineNumber: 1208,
           columnNumber: 26
         }, this)
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 816,
+        lineNumber: 1206,
         columnNumber: 22
       }, this),
       /* @__PURE__ */ jsxDEV("div", { className: "bg-white/10 p-4 rounded-lg flex items-center justify-between mb-4", children: [
         /* @__PURE__ */ jsxDEV("div", { children: [
           /* @__PURE__ */ jsxDEV("h4", { className: "font-bold text-white", children: "Halt Tipping System" }, void 0, false, {
             fileName: "<stdin>",
-            lineNumber: 826,
+            lineNumber: 1216,
             columnNumber: 26
           }, this),
           /* @__PURE__ */ jsxDEV("p", { className: "text-sm text-white/70", children: [
             "Disable all tipping functionality. A banner will be shown to all users.",
             projectStatus.auto_halt_triggered && /* @__PURE__ */ jsxDEV("span", { className: "block text-yellow-300 mt-1", children: "Currently auto-halted due to threshold being reached." }, void 0, false, {
               fileName: "<stdin>",
-              lineNumber: 830,
+              lineNumber: 1220,
               columnNumber: 34
             }, this)
           ] }, void 0, true, {
             fileName: "<stdin>",
-            lineNumber: 827,
+            lineNumber: 1217,
             columnNumber: 26
           }, this)
         ] }, void 0, true, {
           fileName: "<stdin>",
-          lineNumber: 825,
+          lineNumber: 1215,
           columnNumber: 22
         }, this),
         /* @__PURE__ */ jsxDEV(
@@ -1099,27 +1732,27 @@ function AdminPanel({ tippedProjects, leaderboard, isHalted, effectivelyHalted, 
           false,
           {
             fileName: "<stdin>",
-            lineNumber: 836,
+            lineNumber: 1226,
             columnNumber: 22
           },
           this
         )
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 824,
+        lineNumber: 1214,
         columnNumber: 18
       }, this),
       /* @__PURE__ */ jsxDEV("div", { className: "bg-white/10 p-4 rounded-lg", children: [
         /* @__PURE__ */ jsxDEV("h4", { className: "font-bold text-white mb-4", children: "Auto-Halt Thresholds" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 850,
+          lineNumber: 1240,
           columnNumber: 22
         }, this),
         /* @__PURE__ */ jsxDEV("div", { className: "grid md:grid-cols-3 gap-4 mb-4", children: [
           /* @__PURE__ */ jsxDEV("div", { children: [
             /* @__PURE__ */ jsxDEV("label", { className: "block text-sm text-white/80 mb-2", children: "Enable Auto-Halt" }, void 0, false, {
               fileName: "<stdin>",
-              lineNumber: 853,
+              lineNumber: 1243,
               columnNumber: 30
             }, this),
             /* @__PURE__ */ jsxDEV(
@@ -1133,20 +1766,20 @@ function AdminPanel({ tippedProjects, leaderboard, isHalted, effectivelyHalted, 
               false,
               {
                 fileName: "<stdin>",
-                lineNumber: 854,
+                lineNumber: 1244,
                 columnNumber: 30
               },
               this
             )
           ] }, void 0, true, {
             fileName: "<stdin>",
-            lineNumber: 852,
+            lineNumber: 1242,
             columnNumber: 26
           }, this),
           /* @__PURE__ */ jsxDEV("div", { children: [
             /* @__PURE__ */ jsxDEV("label", { className: "block text-sm text-white/80 mb-2", children: "Threshold Type" }, void 0, false, {
               fileName: "<stdin>",
-              lineNumber: 866,
+              lineNumber: 1256,
               columnNumber: 30
             }, this),
             /* @__PURE__ */ jsxDEV(
@@ -1159,12 +1792,12 @@ function AdminPanel({ tippedProjects, leaderboard, isHalted, effectivelyHalted, 
                 children: [
                   /* @__PURE__ */ jsxDEV("option", { value: "total_tips", children: "Total Tips Received" }, void 0, false, {
                     fileName: "<stdin>",
-                    lineNumber: 873,
+                    lineNumber: 1263,
                     columnNumber: 34
                   }, this),
                   /* @__PURE__ */ jsxDEV("option", { value: "redistribution_offset", children: "Redistribution Offset" }, void 0, false, {
                     fileName: "<stdin>",
-                    lineNumber: 874,
+                    lineNumber: 1264,
                     columnNumber: 34
                   }, this)
                 ]
@@ -1173,20 +1806,20 @@ function AdminPanel({ tippedProjects, leaderboard, isHalted, effectivelyHalted, 
               true,
               {
                 fileName: "<stdin>",
-                lineNumber: 867,
+                lineNumber: 1257,
                 columnNumber: 30
               },
               this
             )
           ] }, void 0, true, {
             fileName: "<stdin>",
-            lineNumber: 865,
+            lineNumber: 1255,
             columnNumber: 26
           }, this),
           /* @__PURE__ */ jsxDEV("div", { children: [
             /* @__PURE__ */ jsxDEV("label", { className: "block text-sm text-white/80 mb-2", children: "Threshold Value" }, void 0, false, {
               fileName: "<stdin>",
-              lineNumber: 878,
+              lineNumber: 1268,
               columnNumber: 30
             }, this),
             /* @__PURE__ */ jsxDEV(
@@ -1203,19 +1836,19 @@ function AdminPanel({ tippedProjects, leaderboard, isHalted, effectivelyHalted, 
               false,
               {
                 fileName: "<stdin>",
-                lineNumber: 879,
+                lineNumber: 1269,
                 columnNumber: 30
               },
               this
             )
           ] }, void 0, true, {
             fileName: "<stdin>",
-            lineNumber: 877,
+            lineNumber: 1267,
             columnNumber: 26
           }, this)
         ] }, void 0, true, {
           fileName: "<stdin>",
-          lineNumber: 851,
+          lineNumber: 1241,
           columnNumber: 22
         }, this),
         /* @__PURE__ */ jsxDEV("div", { className: "flex justify-between items-center", children: [
@@ -1228,12 +1861,12 @@ function AdminPanel({ tippedProjects, leaderboard, isHalted, effectivelyHalted, 
               Math.abs(redistributionOffset)
             ] }, void 0, true, {
               fileName: "<stdin>",
-              lineNumber: 892,
+              lineNumber: 1282,
               columnNumber: 30
             }, this)
           ] }, void 0, true, {
             fileName: "<stdin>",
-            lineNumber: 890,
+            lineNumber: 1280,
             columnNumber: 26
           }, this),
           /* @__PURE__ */ jsxDEV(
@@ -1247,30 +1880,30 @@ function AdminPanel({ tippedProjects, leaderboard, isHalted, effectivelyHalted, 
             false,
             {
               fileName: "<stdin>",
-              lineNumber: 897,
+              lineNumber: 1287,
               columnNumber: 26
             },
             this
           )
         ] }, void 0, true, {
           fileName: "<stdin>",
-          lineNumber: 889,
+          lineNumber: 1279,
           columnNumber: 22
         }, this)
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 849,
+        lineNumber: 1239,
         columnNumber: 18
       }, this)
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 811,
+      lineNumber: 1201,
       columnNumber: 13
     }, this),
     /* @__PURE__ */ jsxDEV("div", { children: [
       /* @__PURE__ */ jsxDEV("h3", { className: "text-xl font-semibold text-white mb-4", children: "Add Tipped Project" }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 908,
+        lineNumber: 1298,
         columnNumber: 17
       }, this),
       /* @__PURE__ */ jsxDEV("div", { className: "flex gap-4", children: [
@@ -1287,7 +1920,7 @@ function AdminPanel({ tippedProjects, leaderboard, isHalted, effectivelyHalted, 
           false,
           {
             fileName: "<stdin>",
-            lineNumber: 910,
+            lineNumber: 1300,
             columnNumber: 21
           },
           this
@@ -1304,30 +1937,30 @@ function AdminPanel({ tippedProjects, leaderboard, isHalted, effectivelyHalted, 
           false,
           {
             fileName: "<stdin>",
-            lineNumber: 917,
+            lineNumber: 1307,
             columnNumber: 21
           },
           this
         )
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 909,
+        lineNumber: 1299,
         columnNumber: 17
       }, this),
       verificationMessage && /* @__PURE__ */ jsxDEV("p", { className: "text-white/70 text-sm mt-2", children: verificationMessage }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 926,
+        lineNumber: 1316,
         columnNumber: 21
       }, this)
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 907,
+      lineNumber: 1297,
       columnNumber: 13
     }, this),
     /* @__PURE__ */ jsxDEV("div", { children: [
       /* @__PURE__ */ jsxDEV("h3", { className: "text-xl font-semibold text-white mb-4", children: "Manage Tipped Projects" }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 931,
+        lineNumber: 1321,
         columnNumber: 17
       }, this),
       tippedProjects && tippedProjects.length > 0 ? /* @__PURE__ */ jsxDEV("div", { className: "space-y-4", children: tippedProjects.map((project) => /* @__PURE__ */ jsxDEV(
@@ -1340,27 +1973,27 @@ function AdminPanel({ tippedProjects, leaderboard, isHalted, effectivelyHalted, 
         false,
         {
           fileName: "<stdin>",
-          lineNumber: 935,
+          lineNumber: 1325,
           columnNumber: 28
         },
         this
       )) }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 933,
+        lineNumber: 1323,
         columnNumber: 21
       }, this) : /* @__PURE__ */ jsxDEV("div", { className: "text-white/60", children: "No tipped projects added yet." }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 943,
+        lineNumber: 1333,
         columnNumber: 21
       }, this)
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 930,
+      lineNumber: 1320,
       columnNumber: 13
     }, this)
   ] }, void 0, true, {
     fileName: "<stdin>",
-    lineNumber: 810,
+    lineNumber: 1200,
     columnNumber: 9
   }, this);
 }
@@ -1407,7 +2040,7 @@ function AdminProjectCard({ project, leaderboard }) {
             " ",
             /* @__PURE__ */ jsxDEV("span", { className: "inline-block transition-transform group-hover:translate-x-1", children: "\u2192" }, void 0, false, {
               fileName: "<stdin>",
-              lineNumber: 1003,
+              lineNumber: 1393,
               columnNumber: 78
             }, this)
           ]
@@ -1416,19 +2049,19 @@ function AdminProjectCard({ project, leaderboard }) {
         true,
         {
           fileName: "<stdin>",
-          lineNumber: 997,
+          lineNumber: 1387,
           columnNumber: 17
         },
         this
       ),
       /* @__PURE__ */ jsxDEV("span", { className: `px-2 py-1 rounded text-xs ${project.verification_status === "verified" ? "bg-green-600" : project.verification_status === "failed" ? "bg-red-600" : "bg-yellow-600"}`, children: project.verification_status }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 1005,
+        lineNumber: 1395,
         columnNumber: 17
       }, this)
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 996,
+      lineNumber: 1386,
       columnNumber: 13
     }, this),
     /* @__PURE__ */ jsxDEV("div", { className: "text-white/80", children: [
@@ -1438,12 +2071,12 @@ function AdminProjectCard({ project, leaderboard }) {
         " credits"
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 1014,
+        lineNumber: 1404,
         columnNumber: 32
       }, this)
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 1013,
+      lineNumber: 1403,
       columnNumber: 13
     }, this),
     /* @__PURE__ */ jsxDEV("div", { className: "text-white/80", children: [
@@ -1453,17 +2086,17 @@ function AdminProjectCard({ project, leaderboard }) {
         " credits"
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 1017,
+        lineNumber: 1407,
         columnNumber: 32
       }, this)
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 1016,
+      lineNumber: 1406,
       columnNumber: 13
     }, this),
     /* @__PURE__ */ jsxDEV("div", { className: `text-sm ${difference === 0 ? "text-white/60" : difference > 0 ? "text-yellow-400" : "text-red-400"}`, children: difference > 0 ? `Over by ${difference}` : difference < 0 ? `Under by ${Math.abs(difference)}` : "Balanced" }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 1019,
+      lineNumber: 1409,
       columnNumber: 13
     }, this),
     /* @__PURE__ */ jsxDEV("div", { className: "mt-4", children: /* @__PURE__ */ jsxDEV(
@@ -1477,26 +2110,26 @@ function AdminProjectCard({ project, leaderboard }) {
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 1027,
+        lineNumber: 1417,
         columnNumber: 17
       },
       this
     ) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 1026,
+      lineNumber: 1416,
       columnNumber: 13
     }, this),
     isAssigning && /* @__PURE__ */ jsxDEV("div", { className: "mt-4 p-4 bg-black/20 rounded-lg", children: [
       /* @__PURE__ */ jsxDEV("h4", { className: "font-semibold mb-2", children: "Leaderboard" }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 1037,
+        lineNumber: 1427,
         columnNumber: 21
       }, this),
       /* @__PURE__ */ jsxDEV("div", { className: "max-h-60 overflow-y-auto space-y-2 pr-2", children: leaderboard && leaderboard.map((tipper) => /* @__PURE__ */ jsxDEV("div", { className: "flex items-center justify-between bg-white/5 p-2 rounded-md", children: [
         /* @__PURE__ */ jsxDEV("div", { className: "flex items-center", children: [
           /* @__PURE__ */ jsxDEV("img", { src: `https://images.websim.com/avatar/${tipper.username}`, className: "w-8 h-8 rounded-full mr-3" }, void 0, false, {
             fileName: "<stdin>",
-            lineNumber: 1042,
+            lineNumber: 1432,
             columnNumber: 37
           }, this),
           /* @__PURE__ */ jsxDEV("div", { children: [
@@ -1505,7 +2138,7 @@ function AdminProjectCard({ project, leaderboard }) {
               tipper.username
             ] }, void 0, true, {
               fileName: "<stdin>",
-              lineNumber: 1044,
+              lineNumber: 1434,
               columnNumber: 41
             }, this),
             /* @__PURE__ */ jsxDEV("div", { className: "text-sm text-white/70", children: [
@@ -1515,17 +2148,17 @@ function AdminProjectCard({ project, leaderboard }) {
               ")"
             ] }, void 0, true, {
               fileName: "<stdin>",
-              lineNumber: 1045,
+              lineNumber: 1435,
               columnNumber: 41
             }, this)
           ] }, void 0, true, {
             fileName: "<stdin>",
-            lineNumber: 1043,
+            lineNumber: 1433,
             columnNumber: 37
           }, this)
         ] }, void 0, true, {
           fileName: "<stdin>",
-          lineNumber: 1041,
+          lineNumber: 1431,
           columnNumber: 33
         }, this),
         /* @__PURE__ */ jsxDEV(
@@ -1539,34 +2172,34 @@ function AdminProjectCard({ project, leaderboard }) {
           false,
           {
             fileName: "<stdin>",
-            lineNumber: 1048,
+            lineNumber: 1438,
             columnNumber: 33
           },
           this
         )
       ] }, tipper.id, true, {
         fileName: "<stdin>",
-        lineNumber: 1040,
+        lineNumber: 1430,
         columnNumber: 29
       }, this)) }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 1038,
+        lineNumber: 1428,
         columnNumber: 21
       }, this)
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 1036,
+      lineNumber: 1426,
       columnNumber: 17
     }, this)
   ] }, void 0, true, {
     fileName: "<stdin>",
-    lineNumber: 995,
+    lineNumber: 1385,
     columnNumber: 10
   }, this);
 }
 const root = createRoot(document.getElementById("root"));
 root.render(/* @__PURE__ */ jsxDEV(App, {}, void 0, false, {
   fileName: "<stdin>",
-  lineNumber: 1068,
+  lineNumber: 1458,
   columnNumber: 13
 }));
